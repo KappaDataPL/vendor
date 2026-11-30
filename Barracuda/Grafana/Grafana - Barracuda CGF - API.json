@@ -6737,7 +6737,7 @@
         "spec": {
           "id": 7,
           "title": "Filesystems not OK",
-          "description": "Liczba partycji, które mają stan z API inny niż ok albo zajętość co najmniej 90%. Partycje bez danych nie są liczone. Szczegóły w sekcji Storage.",
+          "description": "Filesystems (per host and mount point) with an open Zabbix problem from the filesystem triggers (usage above {$CGF.DISK.USED.WARN}/{$CGF.DISK.USED.CRIT}, non-OK state, fill-up forecast). Uses the same thresholds as Zabbix, including host overrides.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -6754,7 +6754,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "with s as (select h.host, case when i.key_ like 'cgf_disk_root%' then '/' else substring(i.key_ from '\\[\"(.*)\"\\]') end as mp, i.itemid, i.value_type from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags in (0,4) and (i.key_ in ('cgf_disk_root_state','cgf_disk_root_used_percent') or i.key_ like 'cgf_disk.state%' or i.key_ like 'cgf_disk.used.percent%')), v as (select host, mp, case when value_type = 4 then (select case when lower(ht.value) <> 'ok' then 1 else 0 end from history_text ht where ht.itemid = s.itemid order by ht.clock desc limit 1) else (select case when hf.value >= 90 then 1 else 0 end from history hf where hf.itemid = s.itemid order by hf.clock desc limit 1) end as bad from s) select count(distinct host || mp) filter (where bad = 1) as \"not ok\" from v"
+                        "rawSql": "select count(distinct h.host || ':' || coalesce(substring(i.key_ from '\\[\"(.*)\"\\]'), '/')) as \"not ok\" from problem p join functions f on f.triggerid = p.objectid join items i on i.itemid = f.itemid join hosts h on h.hostid = i.hostid where p.source = 0 and p.object = 0 and p.r_eventid is null and h.host in ($Hostname) and (i.key_ like 'cgf_disk.%' or i.key_ like 'cgf_disk_root%')"
                       },
                       "labels": {
                         "grafana.app/export-label": "grafana-postgresql-datasource-1",
