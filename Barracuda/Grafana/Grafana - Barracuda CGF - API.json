@@ -3,8 +3,6 @@
   "kind": "Dashboard",
   "metadata": {
     "name": "barracuda-cgf-api",
-    "generation": 20,
-    "creationTimestamp": "2026-10-10T20:11:59Z",
     "labels": {},
     "annotations": {}
   },
@@ -26,10 +24,7 @@
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
           "name": "Annotations & Alerts",
-          "builtIn": true,
-          "legacyOptions": {
-            "type": "dashboard"
-          }
+          "builtIn": true
         }
       }
     ],
@@ -42,6 +37,7 @@
         "spec": {
           "id": 10,
           "title": "Box Status",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -77,7 +73,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "table",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "cellHeight": "sm",
@@ -178,6 +174,7 @@
         "spec": {
           "id": 11,
           "title": "System Info",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -213,7 +210,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "table",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "cellHeight": "sm",
@@ -288,7 +285,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "table",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "cellHeight": "sm",
@@ -462,6 +459,7 @@
         "spec": {
           "id": 13,
           "title": "S2S VPN in (24h)",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -542,7 +540,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -589,6 +587,7 @@
         "spec": {
           "id": 14,
           "title": "S2S VPN out (24h)",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -669,7 +668,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -716,6 +715,7 @@
         "spec": {
           "id": 15,
           "title": "S2S VPN sessions (24h)",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -796,7 +796,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -842,6 +842,7 @@
         "spec": {
           "id": 17,
           "title": "CPU breakdown",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -922,9 +923,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -932,6 +937,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -1007,6 +1014,7 @@
         "spec": {
           "id": 18,
           "title": "CPU usage",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1087,9 +1095,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -1097,6 +1109,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -1173,6 +1187,7 @@
         "spec": {
           "id": 19,
           "title": "Load average",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1264,9 +1279,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -1274,6 +1293,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -1285,6 +1306,7 @@
               },
               "fieldConfig": {
                 "defaults": {
+                  "unit": "short",
                   "min": 0,
                   "thresholds": {
                     "mode": "absolute",
@@ -1348,6 +1370,7 @@
         "spec": {
           "id": 2,
           "title": "CPU",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1428,7 +1451,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -1485,6 +1508,7 @@
         "spec": {
           "id": 20,
           "title": "Memory",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1576,9 +1600,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -1586,6 +1614,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -1661,6 +1691,7 @@
         "spec": {
           "id": 21,
           "title": "Management sessions & users",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1741,9 +1772,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -1751,6 +1786,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -1762,6 +1799,7 @@
               },
               "fieldConfig": {
                 "defaults": {
+                  "unit": "short",
                   "decimals": 0,
                   "min": 0,
                   "thresholds": {
@@ -1826,6 +1864,7 @@
         "spec": {
           "id": 23,
           "title": "Firewall traffic by path",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1917,9 +1956,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -1927,6 +1970,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -2002,6 +2047,7 @@
         "spec": {
           "id": 24,
           "title": "QoS bands",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2093,9 +2139,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -2103,6 +2153,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true,
                   "sortBy": "Max",
@@ -2180,6 +2232,7 @@
         "spec": {
           "id": 25,
           "title": "Firewall packets (forwarded & QoS bands)",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2271,9 +2324,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -2281,6 +2338,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true,
                   "sortBy": "Max",
@@ -2358,6 +2417,7 @@
         "spec": {
           "id": 28,
           "title": "Interface traffic (in / out)",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2449,9 +2509,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -2459,6 +2523,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true,
                   "sortBy": "Max",
@@ -2548,6 +2614,7 @@
         "spec": {
           "id": 29,
           "title": "Interface packets (in / out)",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2639,9 +2706,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -2649,6 +2720,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true,
                   "sortBy": "Max",
@@ -2738,6 +2811,7 @@
         "spec": {
           "id": 3,
           "title": "Memory",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2818,7 +2892,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -2875,6 +2949,7 @@
         "spec": {
           "id": 30,
           "title": "Interface inventory",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2910,7 +2985,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "table",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "cellHeight": "sm",
@@ -2991,6 +3066,7 @@
         "spec": {
           "id": 31,
           "title": "Interface errors",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3082,9 +3158,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -3092,6 +3172,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true,
                   "sortBy": "Max",
@@ -3105,6 +3187,7 @@
               },
               "fieldConfig": {
                 "defaults": {
+                  "unit": "suffix: errors/s",
                   "min": 0,
                   "thresholds": {
                     "mode": "absolute",
@@ -3168,7 +3251,7 @@
         "spec": {
           "id": 32,
           "title": "Firewall total data throughput",
-          "description": "Item obliczany: (forward + local + loopback) * 8 / 1e6.",
+          "description": "Forwarded + local traffic. Loopback (internal) traffic is excluded.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3249,9 +3332,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -3259,6 +3346,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -3333,8 +3422,8 @@
         "kind": "Panel",
         "spec": {
           "id": 33,
-          "title": "Firewall total throughput: packets per second",
-          "description": "UWAGA: wartość zawyżona, dopóki suma zawiera pola packets dla local i loopback (API zwraca w nich te same liczby co w bps).",
+          "title": "Firewall forwarded packets per second",
+          "description": "Forwarded packets per second. Local/loopback packet fields of the API report the byte rate, so they are not included.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3415,9 +3504,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -3425,6 +3518,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -3500,7 +3595,7 @@
         "spec": {
           "id": 34,
           "title": "Firewall sessions total",
-          "description": "body.total z /firewall/v1/live. Gdy lista połączeń jest obcięta (item 'Firewall connection list truncated' = 1), wartość zatrzymuje się na limicie zapytania (1000).",
+          "description": "Concurrent firewall connections (forward, local, loopback; IPv4 and IPv6), polled every 5 minutes.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3581,9 +3676,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -3591,6 +3690,8 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
@@ -3602,6 +3703,7 @@
               },
               "fieldConfig": {
                 "defaults": {
+                  "unit": "short",
                   "decimals": 0,
                   "min": 0,
                   "thresholds": {
@@ -3661,11 +3763,231 @@
           }
         }
       },
+      "panel-37": {
+        "kind": "Panel",
+        "spec": {
+          "id": 37,
+          "title": "Filesystems",
+          "description": "Size i Used wyliczone z wolnego miejsca i zajętości % z API (Size = Free / (1 − Used %)). Pasek Used %: pomarańczowy od 80%, czerwony od 90%.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "spec": {
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "with s as (select h.host, case when i.key_ like 'cgf_disk_root%' then '/' else substring(i.key_ from '\\[\"(.*)\"\\]') end as mp, case when i.key_ = 'cgf_disk_root_state' or i.key_ like 'cgf_disk.state%' then 'state' when i.key_ = 'cgf_disk_root_free' or i.key_ like 'cgf_disk.free%' then 'free' else 'pct' end as attr, i.itemid, i.value_type from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags in (0,4) and (i.key_ in ('cgf_disk_root_state','cgf_disk_root_free','cgf_disk_root_used_percent') or i.key_ like 'cgf_disk.state%' or i.key_ like 'cgf_disk.free%' or i.key_ like 'cgf_disk.used.percent%')), v as (select host, mp, attr, case value_type when 4 then (select ht.value from history_text ht where ht.itemid = s.itemid order by ht.clock desc limit 1) when 3 then (select hu.value::text from history_uint hu where hu.itemid = s.itemid order by hu.clock desc limit 1) else (select hf.value::text from history hf where hf.itemid = s.itemid order by hf.clock desc limit 1) end as val from s), p as (select host, mp, max(val) filter (where attr = 'state') as st, (max(val) filter (where attr = 'free'))::numeric as fr, (max(val) filter (where attr = 'pct'))::numeric as pc from v group by host, mp) select mp as \"Mountpoint\", coalesce(st, 'no data') as \"State\", round(fr / nullif(1 - pc / 100, 0)) as \"Size\", round(fr / nullif(1 - pc / 100, 0) - fr) as \"Used\", round(fr) as \"Free\", round(pc, 1) as \"Used %\" from p order by 1"
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "grafana-postgresql-datasource-1",
+                        "grafana.app/export-datasource-name": "Zabbix-Database"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "text"
+                      }
+                    ]
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Mountpoint"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "State"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 80
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "basic",
+                          "type": "color-background"
+                        }
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "critical": {
+                                "color": "red",
+                                "index": 4
+                              },
+                              "error": {
+                                "color": "red",
+                                "index": 2
+                              },
+                              "fail": {
+                                "color": "red",
+                                "index": 3
+                              },
+                              "no data": {
+                                "color": "#3d4048",
+                                "index": 5
+                              },
+                              "ok": {
+                                "color": "green",
+                                "index": 0
+                              },
+                              "warning": {
+                                "color": "orange",
+                                "index": 1
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "/^(Size|Used|Free)$/"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "kbytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 100
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Used %"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 100
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "thresholds"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "green",
+                              "value": 0
+                            },
+                            {
+                              "color": "orange",
+                              "value": 80
+                            },
+                            {
+                              "color": "red",
+                              "value": 90
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "gradient",
+                          "type": "gauge",
+                          "valueDisplayMode": "color"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
       "panel-39": {
         "kind": "Panel",
         "spec": {
           "id": 39,
           "title": "S2S sessions per tunnel",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3757,9 +4079,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -3767,31 +4093,70 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
                 "tooltip": {
+                  "hideZeros": false,
                   "mode": "multi",
                   "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
+                  "unit": "short",
                   "decimals": 0,
                   "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
                   "color": {
                     "mode": "palette-classic"
                   },
                   "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
                     "drawStyle": "line",
                     "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
                     "lineInterpolation": "stepAfter",
                     "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
                     "showPoints": "auto",
+                    "showValues": false,
                     "spanNulls": true,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
                     }
                   }
                 },
@@ -3806,6 +4171,7 @@
         "spec": {
           "id": 4,
           "title": "Load (1m)",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3886,7 +4252,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -4013,9 +4379,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -4023,179 +4393,74 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
                 "tooltip": {
+                  "hideZeros": false,
                   "mode": "multi",
                   "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
+                  "unit": "short",
                   "decimals": 0,
                   "min": 0,
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "lineInterpolation": "stepAfter",
-                    "lineWidth": 1,
-                    "showPoints": "auto",
-                    "spanNulls": true,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    }
-                  }
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-41": {
-        "kind": "Panel",
-        "spec": {
-          "id": 41,
-          "title": "Filesystems",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "spec": {
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "with v as (select h.host, case when i.key_ like 'cgf_disk_root%' then '/' else substring(i.name from '^Filesystem (.*): ') end as fs, case when i.key_ = 'cgf_disk_root_state' then 'State' when i.key_ = 'cgf_disk_root_free' then 'Free space' else substring(i.name from ': (.*)$') end as attr, case i.value_type when 4 then (select ht.value from history_text ht where ht.itemid = i.itemid order by ht.clock desc limit 1) when 3 then (select hu.value::text from history_uint hu where hu.itemid = i.itemid order by hu.clock desc limit 1) else (select round(hf.value::numeric)::text from history hf where hf.itemid = i.itemid order by hf.clock desc limit 1) end as val from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags in (0,4) and i.value_type in (0,3,4) and (i.key_ like 'cgf_disk.%' or i.key_ like 'cgf_disk_root%')) select host as \"Host\", fs as \"Mountpoint\", max(val) filter (where attr = 'State') as \"State\", (max(val) filter (where attr = 'Free space'))::bigint as \"Free space\", (max(val) filter (where attr = 'Free inodes'))::bigint as \"Free inodes\" from v group by 1, 2 order by 1, 2"
-                      },
-                      "labels": {
-                        "grafana.app/export-label": "grafana-postgresql-datasource-1",
-                        "grafana.app/export-datasource-name": "Zabbix-Database"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "table",
-            "version": "",
-            "spec": {
-              "options": {
-                "cellHeight": "sm",
-                "showHeader": true
-              },
-              "fieldConfig": {
-                "defaults": {
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": null,
-                        "color": "text"
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
                       }
                     ]
                   },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
                   "custom": {
-                    "align": "auto",
-                    "cellOptions": {
-                      "type": "auto"
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "stepAfter",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
                     }
                   }
                 },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "State"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.cellOptions",
-                        "value": {
-                          "mode": "basic",
-                          "type": "color-background"
-                        }
-                      },
-                      {
-                        "id": "mappings",
-                        "value": [
-                          {
-                            "options": {
-                              "critical": {
-                                "color": "red",
-                                "index": 4
-                              },
-                              "error": {
-                                "color": "red",
-                                "index": 2
-                              },
-                              "fail": {
-                                "color": "red",
-                                "index": 3
-                              },
-                              "ok": {
-                                "color": "green",
-                                "index": 0
-                              },
-                              "warning": {
-                                "color": "orange",
-                                "index": 1
-                              }
-                            },
-                            "type": "value"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Free space"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "kbytes"
-                      },
-                      {
-                        "id": "decimals",
-                        "value": 1
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Free inodes"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "locale"
-                      }
-                    ]
-                  }
-                ]
+                "overrides": []
               }
             }
           }
@@ -4242,7 +4507,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "table",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "cellHeight": "sm",
@@ -4254,7 +4519,7 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": null,
+                        "value": 0,
                         "color": "text"
                       }
                     ]
@@ -4263,7 +4528,11 @@
                     "align": "auto",
                     "cellOptions": {
                       "type": "auto"
-                    }
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
                   }
                 },
                 "overrides": [
@@ -4370,7 +4639,8 @@
                           "mode": "absolute",
                           "steps": [
                             {
-                              "color": "red"
+                              "color": "red",
+                              "value": 0
                             },
                             {
                               "color": "orange",
@@ -4410,8 +4680,8 @@
         "kind": "Panel",
         "spec": {
           "id": 43,
-          "title": "Tunnel packets per sample window",
-          "description": "Suma pakietów z próbek zwróconych przez API w jednym odczycie (co 5 min); to nie jest prędkość na sekundę.",
+          "title": "Tunnel packet rate (avg 1 min)",
+          "description": "Average packets per second over the last minute from the tunnel health samples. 'local' = received from the peer, 'peer' = sent to the peer.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4438,7 +4708,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Latest sample packets (local|peer)$/"
+                          "filter": "/^S2S tunnel .*: Packet rate (local|peer) \\(avg 1 min\\)$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -4503,9 +4773,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -4513,31 +4787,69 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
                 "tooltip": {
+                  "hideZeros": false,
                   "mode": "multi",
                   "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
-                  "decimals": 0,
+                  "unit": "pps",
                   "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
                   "color": {
                     "mode": "palette-classic"
                   },
                   "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
                     "drawStyle": "line",
                     "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
                     "lineInterpolation": "stepAfter",
                     "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
                     "showPoints": "auto",
+                    "showValues": false,
                     "spanNulls": true,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
                     }
                   }
                 },
@@ -4551,8 +4863,8 @@
         "kind": "Panel",
         "spec": {
           "id": 44,
-          "title": "Tunnel bytes per sample window (API units)",
-          "description": "Suma pola m_iBytes* z próbek w jednym odczycie. Jednostka niepewna: stosunek do liczby pakietów (ok. 10 na pakiet) nie pasuje do bajtów.",
+          "title": "Tunnel traffic (in / out)",
+          "description": "Data rate calculated from the cumulative transport byte counters (5 minute average). In = received from the peer, out = sent to the peer.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4579,7 +4891,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Latest sample bytes (local|peer)$/"
+                          "filter": "/^S2S tunnel .*: Traffic (in|out) \\(.*avg 5 min\\)$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -4644,9 +4956,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -4654,31 +4970,69 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
                 "tooltip": {
+                  "hideZeros": false,
                   "mode": "multi",
                   "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
-                  "decimals": 0,
+                  "unit": "Bps",
                   "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
                   "color": {
                     "mode": "palette-classic"
                   },
                   "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
                     "drawStyle": "line",
                     "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
                     "lineInterpolation": "stepAfter",
                     "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
                     "showPoints": "auto",
+                    "showValues": false,
                     "spanNulls": true,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
                     }
                   }
                 },
@@ -4692,8 +5046,8 @@
         "kind": "Panel",
         "spec": {
           "id": 45,
-          "title": "Tunnel drops per sample window",
-          "description": "Suma dropów z próbek zwróconych przez API w jednym odczycie (co 5 min).",
+          "title": "Tunnel drop rate (avg 1 min)",
+          "description": "Average dropped packets per second over the last minute from the tunnel health samples.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4720,7 +5074,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Latest sample drops (local|peer)$/"
+                          "filter": "/^S2S tunnel .*: Drop rate (local|peer) \\(avg 1 min\\)$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -4785,9 +5139,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -4795,30 +5153,69 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
                 "tooltip": {
+                  "hideZeros": false,
                   "mode": "multi",
                   "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
-                  "decimals": 0,
+                  "unit": "suffix: drops/s",
                   "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
                   "color": {
                     "mode": "palette-classic"
                   },
                   "custom": {
-                    "drawStyle": "bars",
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
                     "fillOpacity": 60,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
                     "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
                     "showPoints": "never",
+                    "showValues": false,
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
                     }
                   }
                 },
@@ -4833,7 +5230,7 @@
         "spec": {
           "id": 47,
           "title": "Bandwidth detection: local",
-          "description": "Ostatnia wartość m_llEffBW2Local per tunel (wartość surowa z API, jednostka nieopisana).",
+          "description": "Bandwidth estimate of the tunnel transport (API value in kbit/s).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4860,7 +5257,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Effective bandwidth local \\(API units\\)$/"
+                          "filter": "/^S2S tunnel .*: Effective bandwidth local$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -4925,16 +5322,18 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "bargauge",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "displayMode": "gradient",
                 "legend": {
                   "calcs": [],
                   "displayMode": "list",
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": false
                 },
+                "maxVizHeight": 300,
                 "minVizHeight": 16,
                 "minVizWidth": 8,
                 "namePlacement": "left",
@@ -4947,17 +5346,18 @@
                   "values": false
                 },
                 "showUnfilled": true,
+                "sizing": "auto",
                 "valueMode": "color"
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "short",
+                  "unit": "bps",
                   "min": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": null,
+                        "value": 0,
                         "color": "blue"
                       }
                     ]
@@ -4978,7 +5378,7 @@
         "spec": {
           "id": 48,
           "title": "Bandwidth detection: peer",
-          "description": "Ostatnia wartość m_llEffBW2Peer per tunel (wartość surowa z API, jednostka nieopisana).",
+          "description": "Bandwidth estimate of the tunnel transport (API value in kbit/s).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5005,7 +5405,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Effective bandwidth peer \\(API units\\)$/"
+                          "filter": "/^S2S tunnel .*: Effective bandwidth peer$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -5070,16 +5470,18 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "bargauge",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "displayMode": "gradient",
                 "legend": {
                   "calcs": [],
                   "displayMode": "list",
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": false
                 },
+                "maxVizHeight": 300,
                 "minVizHeight": 16,
                 "minVizWidth": 8,
                 "namePlacement": "left",
@@ -5092,17 +5494,18 @@
                   "values": false
                 },
                 "showUnfilled": true,
+                "sizing": "auto",
                 "valueMode": "color"
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "short",
+                  "unit": "bps",
                   "min": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": null,
+                        "value": 0,
                         "color": "purple"
                       }
                     ]
@@ -5122,7 +5525,7 @@
         "kind": "Panel",
         "spec": {
           "id": 49,
-          "title": "Tunnel latency",
+          "title": "Tunnel latency (avg 1 min)",
           "description": "Średnia z próbek health zwróconych przez API w jednym odczycie (co 5 min). Jednostka w API nieopisana; przyjęte milisekundy. Linie: 50 ms i 150 ms.",
           "links": [],
           "data": {
@@ -5150,7 +5553,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Latency \\(API units\\)$/"
+                          "filter": "/^S2S tunnel .*: Latency \\(avg 1 min\\)$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -5215,9 +5618,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -5226,10 +5633,13 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
                 "tooltip": {
+                  "hideZeros": false,
                   "mode": "multi",
                   "sort": "desc"
                 }
@@ -5243,7 +5653,7 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": null,
+                        "value": 0,
                         "color": "transparent"
                       },
                       {
@@ -5260,13 +5670,30 @@
                     "mode": "palette-classic"
                   },
                   "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
                     "drawStyle": "line",
                     "fillOpacity": 10,
                     "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
                     "lineInterpolation": "smooth",
                     "lineWidth": 2,
                     "pointSize": 4,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
                     "showPoints": "auto",
+                    "showValues": false,
                     "spanNulls": true,
                     "stacking": {
                       "group": "A",
@@ -5288,6 +5715,7 @@
         "spec": {
           "id": 5,
           "title": "Uptime",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5368,7 +5796,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -5415,7 +5843,7 @@
         "spec": {
           "id": 50,
           "title": "Bandwidth detection over time (local / peer)",
-          "description": "Pola m_llEffBW2Local i m_llEffBW2Peer z próbek health (wartości surowe z API, jednostka nieopisana). Linia ciągła: local, przerywana: peer.",
+          "description": "Bandwidth estimate of the tunnel transport over time.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5442,7 +5870,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Effective bandwidth (local|peer) \\(API units\\)$/"
+                          "filter": "/^S2S tunnel .*: Effective bandwidth (local|peer)$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -5507,9 +5935,13 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -5517,31 +5949,69 @@
                     "max"
                   ],
                   "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": true
                 },
                 "tooltip": {
+                  "hideZeros": false,
                   "mode": "multi",
                   "sort": "desc"
                 }
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "short",
+                  "unit": "bps",
                   "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
                   "color": {
                     "mode": "palette-classic"
                   },
                   "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
                     "drawStyle": "line",
                     "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
                     "lineInterpolation": "stepAfter",
                     "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
                     "showPoints": "never",
+                    "showValues": false,
                     "spanNulls": true,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
                     }
                   }
                 },
@@ -5570,10 +6040,418 @@
           }
         }
       },
-      "panel-51": {
+      "panel-52": {
         "kind": "Panel",
         "spec": {
-          "id": 51,
+          "id": 52,
+          "title": "Free inodes",
+          "description": "Wolne inode'y per partycja z trendem. Dla / szablon nie zbiera inode'ów.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "alexanderzobnin-zabbix-datasource",
+                      "version": "v0",
+                      "spec": {
+                        "application": {
+                          "filter": ""
+                        },
+                        "countTriggersBy": "",
+                        "evaltype": "0",
+                        "functions": [],
+                        "group": {
+                          "filter": "$Group"
+                        },
+                        "host": {
+                          "filter": "$Hostname"
+                        },
+                        "item": {
+                          "filter": "/^Filesystem .*: Free inodes$/"
+                        },
+                        "itemTag": {
+                          "filter": "type: API"
+                        },
+                        "macro": {
+                          "filter": ""
+                        },
+                        "options": {
+                          "count": true,
+                          "disableDataAlignment": false,
+                          "minSeverity": 3,
+                          "showDisabledItems": false,
+                          "skipEmptyValues": false,
+                          "useTrends": "default",
+                          "useZabbixValueMapping": false
+                        },
+                        "proxy": {
+                          "filter": ""
+                        },
+                        "queryType": "0",
+                        "resultFormat": "time_series",
+                        "schema": 12,
+                        "table": {
+                          "skipEmptyValues": false
+                        },
+                        "tags": {
+                          "filter": ""
+                        },
+                        "textFilter": "",
+                        "trigger": {
+                          "filter": ""
+                        },
+                        "triggers": {
+                          "acknowledged": 2
+                        }
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "alexanderzobnin-zabbix-datasource-1",
+                        "grafana.app/export-datasource-name": "zabbix"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "/.*Filesystem (.*): Free inodes/",
+                      "renamePattern": "$1"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "vertical",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value_and_name",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "locale",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "blue"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "fieldMinMax": false
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-53": {
+        "kind": "Panel",
+        "spec": {
+          "id": 53,
+          "title": "Used space over time",
+          "description": "Zajętość partycji w czasie. Linie przerywane: 80% i 90%. Difference to zmiana zajętości w wybranym zakresie, w punktach procentowych.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "alexanderzobnin-zabbix-datasource",
+                      "version": "v0",
+                      "spec": {
+                        "application": {
+                          "filter": ""
+                        },
+                        "countTriggersBy": "",
+                        "evaltype": "0",
+                        "functions": [],
+                        "group": {
+                          "filter": "$Group"
+                        },
+                        "host": {
+                          "filter": "$Hostname"
+                        },
+                        "item": {
+                          "filter": "Root disk used space %"
+                        },
+                        "itemTag": {
+                          "filter": "type: API"
+                        },
+                        "macro": {
+                          "filter": ""
+                        },
+                        "options": {
+                          "count": true,
+                          "disableDataAlignment": false,
+                          "minSeverity": 3,
+                          "showDisabledItems": false,
+                          "skipEmptyValues": false,
+                          "useTrends": "default",
+                          "useZabbixValueMapping": false
+                        },
+                        "proxy": {
+                          "filter": ""
+                        },
+                        "queryType": "0",
+                        "resultFormat": "time_series",
+                        "schema": 12,
+                        "table": {
+                          "skipEmptyValues": false
+                        },
+                        "tags": {
+                          "filter": ""
+                        },
+                        "textFilter": "",
+                        "trigger": {
+                          "filter": ""
+                        },
+                        "triggers": {
+                          "acknowledged": 2
+                        }
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "alexanderzobnin-zabbix-datasource-1",
+                        "grafana.app/export-datasource-name": "zabbix"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "alexanderzobnin-zabbix-datasource",
+                      "version": "v0",
+                      "spec": {
+                        "application": {
+                          "filter": ""
+                        },
+                        "countTriggersBy": "",
+                        "evaltype": "0",
+                        "functions": [],
+                        "group": {
+                          "filter": "$Group"
+                        },
+                        "host": {
+                          "filter": "$Hostname"
+                        },
+                        "item": {
+                          "filter": "/^Filesystem .*: Used space %$/"
+                        },
+                        "itemTag": {
+                          "filter": "type: API"
+                        },
+                        "macro": {
+                          "filter": ""
+                        },
+                        "options": {
+                          "count": true,
+                          "disableDataAlignment": false,
+                          "minSeverity": 3,
+                          "showDisabledItems": false,
+                          "skipEmptyValues": false,
+                          "useTrends": "default",
+                          "useZabbixValueMapping": false
+                        },
+                        "proxy": {
+                          "filter": ""
+                        },
+                        "queryType": "0",
+                        "resultFormat": "time_series",
+                        "schema": 12,
+                        "table": {
+                          "skipEmptyValues": false
+                        },
+                        "tags": {
+                          "filter": ""
+                        },
+                        "textFilter": "",
+                        "trigger": {
+                          "filter": ""
+                        },
+                        "triggers": {
+                          "acknowledged": 2
+                        }
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "alexanderzobnin-zabbix-datasource-1",
+                        "grafana.app/export-datasource-name": "zabbix"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "/.*Root disk used space %/",
+                      "renamePattern": "/"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "/.*Filesystem (.*): Used space %/",
+                      "renamePattern": "$1"
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "max",
+                    "diff"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "right",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "transparent"
+                      },
+                      {
+                        "value": 80,
+                        "color": "orange"
+                      },
+                      {
+                        "value": 90,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "axisSoftMax": 100,
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "dashed"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-56": {
+        "kind": "Panel",
+        "spec": {
+          "id": 56,
           "title": "Latency now",
           "description": "Ostatnia wartość latency per tunel. Skala 0–200 ms; zielony poniżej 50 ms, pomarańczowy 50–150 ms, czerwony powyżej.",
           "links": [],
@@ -5602,7 +6480,7 @@
                           "filter": "$Hostname"
                         },
                         "item": {
-                          "filter": "/^S2S tunnel .*: Latency \\(API units\\)$/"
+                          "filter": "/^S2S tunnel .*: Latency \\(avg 1 min\\)$/"
                         },
                         "itemTag": {
                           "filter": "type: API"
@@ -5667,16 +6545,18 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "bargauge",
-            "version": "",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "displayMode": "lcd",
                 "legend": {
                   "calcs": [],
                   "displayMode": "list",
+                  "overflow": "ellipsis",
                   "placement": "bottom",
                   "showLegend": false
                 },
+                "maxVizHeight": 300,
                 "minVizHeight": 16,
                 "minVizWidth": 8,
                 "namePlacement": "left",
@@ -5689,6 +6569,7 @@
                   "values": false
                 },
                 "showUnfilled": true,
+                "sizing": "auto",
                 "valueMode": "color"
               },
               "fieldConfig": {
@@ -5701,7 +6582,7 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": null,
+                        "value": 0,
                         "color": "green"
                       },
                       {
@@ -5729,6 +6610,7 @@
         "spec": {
           "id": 6,
           "title": "Mgmt sessions",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5809,7 +6691,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -5854,7 +6736,8 @@
         "kind": "Panel",
         "spec": {
           "id": 7,
-          "title": "Root disk free",
+          "title": "Filesystems not OK",
+          "description": "Liczba partycji, które mają stan z API inny niż ok albo zajętość co najmniej 90%. Partycje bez danych nie są liczone. Szczegóły w sekcji Storage.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5865,62 +6748,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "alexanderzobnin-zabbix-datasource",
+                      "group": "grafana-postgresql-datasource",
                       "version": "v0",
                       "spec": {
-                        "application": {
-                          "filter": ""
-                        },
-                        "countTriggersBy": "",
-                        "evaltype": "0",
-                        "functions": [],
-                        "group": {
-                          "filter": "$Group"
-                        },
-                        "host": {
-                          "filter": "$Hostname"
-                        },
-                        "item": {
-                          "filter": "Root disk free kB"
-                        },
-                        "itemTag": {
-                          "filter": "type: API"
-                        },
-                        "macro": {
-                          "filter": ""
-                        },
-                        "options": {
-                          "count": true,
-                          "disableDataAlignment": false,
-                          "minSeverity": 3,
-                          "showDisabledItems": false,
-                          "skipEmptyValues": false,
-                          "useTrends": "default",
-                          "useZabbixValueMapping": false
-                        },
-                        "proxy": {
-                          "filter": ""
-                        },
-                        "queryType": "0",
-                        "resultFormat": "time_series",
-                        "schema": 12,
-                        "table": {
-                          "skipEmptyValues": false
-                        },
-                        "tags": {
-                          "filter": ""
-                        },
-                        "textFilter": "",
-                        "trigger": {
-                          "filter": ""
-                        },
-                        "triggers": {
-                          "acknowledged": 2
-                        }
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "with s as (select h.host, case when i.key_ like 'cgf_disk_root%' then '/' else substring(i.key_ from '\\[\"(.*)\"\\]') end as mp, i.itemid, i.value_type from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags in (0,4) and (i.key_ in ('cgf_disk_root_state','cgf_disk_root_used_percent') or i.key_ like 'cgf_disk.state%' or i.key_ like 'cgf_disk.used.percent%')), v as (select host, mp, case when value_type = 4 then (select case when lower(ht.value) <> 'ok' then 1 else 0 end from history_text ht where ht.itemid = s.itemid order by ht.clock desc limit 1) else (select case when hf.value >= 90 then 1 else 0 end from history hf where hf.itemid = s.itemid order by hf.clock desc limit 1) end as bad from s) select count(distinct host || mp) filter (where bad = 1) as \"not ok\" from v"
                       },
                       "labels": {
-                        "grafana.app/export-label": "alexanderzobnin-zabbix-datasource-1",
-                        "grafana.app/export-datasource-name": "zabbix"
+                        "grafana.app/export-label": "grafana-postgresql-datasource-1",
+                        "grafana.app/export-datasource-name": "Zabbix-Database"
                       }
                     },
                     "refId": "A",
@@ -5935,10 +6773,10 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
-                "colorMode": "value",
+                "colorMode": "background",
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -5951,27 +6789,22 @@
                   "values": false
                 },
                 "showPercentChange": false,
-                "textMode": "auto",
+                "textMode": "value",
                 "wideLayout": true
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "kbytes",
-                  "decimals": 1,
+                  "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
                         "value": 0,
-                        "color": "red"
-                      },
-                      {
-                        "value": 1048576,
-                        "color": "orange"
-                      },
-                      {
-                        "value": 2097152,
                         "color": "green"
+                      },
+                      {
+                        "value": 1,
+                        "color": "red"
                       }
                     ]
                   },
@@ -5990,6 +6823,7 @@
         "spec": {
           "id": 8,
           "title": "Forwarded traffic",
+          "description": "",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -6070,7 +6904,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -6153,7 +6987,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.3",
+            "version": "13.1.0",
             "spec": {
               "options": {
                 "colorMode": "background",
@@ -6348,20 +7182,7 @@
                         "x": 12,
                         "y": 4,
                         "width": 12,
-                        "height": 5,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-41"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 9,
-                        "width": 12,
-                        "height": 6,
+                        "height": 11,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-42"
@@ -6444,6 +7265,59 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-21"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Storage",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 18,
+                        "height": 6,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-37"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 18,
+                        "y": 0,
+                        "width": 6,
+                        "height": 6,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-52"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 6,
+                        "width": 24,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-53"
                         }
                       }
                     }
@@ -6614,7 +7488,7 @@
                         "height": 5,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-51"
+                          "name": "panel-56"
                         }
                       }
                     },
@@ -6869,11 +7743,12 @@
             "version": "v0",
             "spec": {
               "application": "",
-              "group": "/Barra/",
+              "group": "/Barra|CGF/",
               "host": "",
               "item": "",
               "itemTag": "",
-              "queryType": "group"
+              "queryType": "group",
+              "showDisabledItems": false
             },
             "labels": {
               "grafana.app/export-label": "alexanderzobnin-zabbix-datasource-1",
@@ -6883,7 +7758,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "sort": "disabled",
-          "definition": "Zabbix - group",
+          "definition": "",
           "options": [],
           "multi": false,
           "includeAll": false,
@@ -6895,8 +7770,8 @@
         "spec": {
           "name": "Hostname",
           "current": {
-            "text": "",
-            "value": ""
+            "text": "All",
+            "value": "$__all"
           },
           "hide": "dontHide",
           "refresh": "onDashboardLoad",
@@ -6933,8 +7808,12 @@
         "spec": {
           "name": "Interface",
           "current": {
-            "text": "",
-            "value": ""
+            "text": [
+              "All"
+            ],
+            "value": [
+              "$__all"
+            ]
           },
           "label": "Interface",
           "hide": "dontHide",
@@ -6953,6 +7832,7 @@
             }
           },
           "regex": "",
+          "regexApplyTo": "value",
           "sort": "alphabeticalAsc",
           "definition": "select distinct substring(i.name from '^Interface (.*): ') from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags in (0,4) and i.key_ like 'cgf_if.%' order by 1",
           "options": [],

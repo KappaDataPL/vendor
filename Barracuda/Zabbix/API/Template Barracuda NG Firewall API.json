@@ -2155,6 +2155,7 @@
                         "key": "cgf_fw.traffic.local.packets",
                         "value_type": "FLOAT",
                         "units": "pps",
+                        "description": "Value as returned by the API. On CGF 10.5 this field equals the byte rate of the same class, so it is not a real packet rate.",
                         "preprocessing": [
                             {
                                 "type": "JSONPATH",
@@ -2221,6 +2222,7 @@
                         "key": "cgf_fw.traffic.loopback.packets",
                         "value_type": "FLOAT",
                         "units": "pps",
+                        "description": "Value as returned by the API. On CGF 10.5 this field equals the byte rate of the same class, so it is not a real packet rate.",
                         "preprocessing": [
                             {
                                 "type": "JSONPATH",
@@ -2254,8 +2256,8 @@
                         "key": "cgf_fw.traffic.total.mbps",
                         "value_type": "FLOAT",
                         "units": "Mbit/s",
-                        "params": "(last(//cgf_fw.traffic.forward.bps)+last(//cgf_fw.traffic.local.bps)+last(//cgf_fw.traffic.loopback.bps))*8/1000000",
-                        "description": "Sum of forwarded, local, and loopback byte rates converted to Mbit/s; QoS bands are excluded to avoid double counting.",
+                        "params": "(last(//cgf_fw.traffic.forward.bps)+last(//cgf_fw.traffic.local.bps))*8/1000000",
+                        "description": "Forwarded + local traffic in Mbit/s. Loopback (internal) traffic is excluded.",
                         "tags": [
                             {
                                 "tag": "Application",
@@ -2278,8 +2280,8 @@
                         "key": "cgf_fw.traffic.total.packets",
                         "value_type": "FLOAT",
                         "units": "pps",
-                        "params": "last(//cgf_fw.traffic.forward.packets)+last(//cgf_fw.traffic.local.packets)+last(//cgf_fw.traffic.loopback.packets)",
-                        "description": "Sum of forwarded, local, and loopback packet rates; QoS bands are excluded to avoid double counting.",
+                        "params": "last(//cgf_fw.traffic.forward.packets)",
+                        "description": "Forwarded packets per second. Local and loopback packet counters are not added because the API (CGF 10.5) returns the byte rate in those fields.",
                         "tags": [
                             {
                                 "tag": "Application",
@@ -5261,17 +5263,17 @@
                             },
                             {
                                 "uuid": "53b0918d83bd42a3adaacdb4c2248653",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample bytes local",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Health sample bytes local (API units, avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.bytes_local[\"{#TUNNEL}\"]",
-                                "units": "B",
+                                "value_type": "FLOAT",
+                                "description": "Mean of the 1-second health samples over the last minute, summed over transports. The unit of this API field is not documented and does not match the transport byte counters by a constant factor, so use 'Traffic in/out' items for data rates.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iBytesLocal.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iBytesLocal) || 0; }\n  total += s / v.length; n++; }\nreturn total;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5298,17 +5300,17 @@
                             },
                             {
                                 "uuid": "33113e0645ab427f81d8c778fb34921d",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample bytes local ND",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Health sample bytes local ND (API units, avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.bytes_local_nd[\"{#TUNNEL}\"]",
-                                "units": "B",
+                                "value_type": "FLOAT",
+                                "description": "Mean of the 1-second health samples over the last minute, summed over transports. The unit of this API field is not documented and does not match the transport byte counters by a constant factor, so use 'Traffic in/out' items for data rates.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iBytesLocalND.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iBytesLocalND) || 0; }\n  total += s / v.length; n++; }\nreturn total;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5335,17 +5337,17 @@
                             },
                             {
                                 "uuid": "726b8ffff4bd4dfeb012e8fdd7633aa1",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample bytes peer",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Health sample bytes peer (API units, avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.bytes_peer[\"{#TUNNEL}\"]",
-                                "units": "B",
+                                "value_type": "FLOAT",
+                                "description": "Mean of the 1-second health samples over the last minute, summed over transports. The unit of this API field is not documented and does not match the transport byte counters by a constant factor, so use 'Traffic in/out' items for data rates.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iBytesPeer.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iBytesPeer) || 0; }\n  total += s / v.length; n++; }\nreturn total;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5372,17 +5374,17 @@
                             },
                             {
                                 "uuid": "78bdab78714641b29ea7a9635b33fcf2",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample bytes peer ND",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Health sample bytes peer ND (API units, avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.bytes_peer_nd[\"{#TUNNEL}\"]",
-                                "units": "B",
+                                "value_type": "FLOAT",
+                                "description": "Mean of the 1-second health samples over the last minute, summed over transports. The unit of this API field is not documented and does not match the transport byte counters by a constant factor, so use 'Traffic in/out' items for data rates.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iBytesPeerND.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iBytesPeerND) || 0; }\n  total += s / v.length; n++; }\nreturn total;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5409,17 +5411,18 @@
                             },
                             {
                                 "uuid": "d68a844f7d0c45b7aed6064ff47447e1",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample drops local",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Drop rate local (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.drops_local[\"{#TUNNEL}\"]",
-                                "units": "drops",
+                                "value_type": "FLOAT",
+                                "units": "drops/s",
+                                "description": "Average per-second rate over the last minute (mean of the 1-second health samples, summed over transports). ND = non-data (keepalive/probe) traffic.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iDropsLocal.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iDropsLocal) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5446,17 +5449,18 @@
                             },
                             {
                                 "uuid": "ede56df2dd6b476caf2767b0ec6ec42c",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample drops local ND",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Drop rate local ND (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.drops_local_nd[\"{#TUNNEL}\"]",
-                                "units": "drops",
+                                "value_type": "FLOAT",
+                                "units": "drops/s",
+                                "description": "Average per-second rate over the last minute (mean of the 1-second health samples, summed over transports). ND = non-data (keepalive/probe) traffic.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iDropsLocalND.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iDropsLocalND) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5483,17 +5487,18 @@
                             },
                             {
                                 "uuid": "329010e1968e46f0b833b8b742a75daf",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample drops peer",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Drop rate peer (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.drops_peer[\"{#TUNNEL}\"]",
-                                "units": "drops",
+                                "value_type": "FLOAT",
+                                "units": "drops/s",
+                                "description": "Average per-second rate over the last minute (mean of the 1-second health samples, summed over transports). ND = non-data (keepalive/probe) traffic.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iDropsPeer.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iDropsPeer) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5520,17 +5525,18 @@
                             },
                             {
                                 "uuid": "d31350d847d3430895b440177018fc8b",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample drops peer ND",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Drop rate peer ND (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.drops_peer_nd[\"{#TUNNEL}\"]",
-                                "units": "drops",
+                                "value_type": "FLOAT",
+                                "units": "drops/s",
+                                "description": "Average per-second rate over the last minute (mean of the 1-second health samples, summed over transports). ND = non-data (keepalive/probe) traffic.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iDropsPeerND.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iDropsPeerND) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5557,11 +5563,12 @@
                             },
                             {
                                 "uuid": "faca9663d80f4b628b345c21dbb0671b",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Effective bandwidth local (API units)",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Effective bandwidth local",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.effective_bw_local_raw[\"{#TUNNEL}\"]",
                                 "value_type": "FLOAT",
-                                "description": "Unit is not specified by Swagger.",
+                                "units": "bps",
+                                "description": "Bandwidth estimate of the tunnel transport. The API value is in kbit/s (it equals kbitsPerLongSession* of the tunnel details), multiplied by 1000 to store bit/s.",
                                 "preprocessing": [
                                     {
                                         "type": "JSONPATH",
@@ -5569,6 +5576,12 @@
                                             "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_llEffBW2Local.sum()"
                                         ],
                                         "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "MULTIPLIER",
+                                        "parameters": [
+                                            "1000"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5595,11 +5608,12 @@
                             },
                             {
                                 "uuid": "111e345fc203432cafdbb7fce3da0784",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Effective bandwidth peer (API units)",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Effective bandwidth peer",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.effective_bw_peer_raw[\"{#TUNNEL}\"]",
                                 "value_type": "FLOAT",
-                                "description": "Unit is not specified by Swagger.",
+                                "units": "bps",
+                                "description": "Bandwidth estimate of the tunnel transport. The API value is in kbit/s (it equals kbitsPerLongSession* of the tunnel details), multiplied by 1000 to store bit/s.",
                                 "preprocessing": [
                                     {
                                         "type": "JSONPATH",
@@ -5607,6 +5621,12 @@
                                             "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_llEffBW2Peer.sum()"
                                         ],
                                         "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "MULTIPLIER",
+                                        "parameters": [
+                                            "1000"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5633,18 +5653,18 @@
                             },
                             {
                                 "uuid": "4ee5ab53e9024c2d84a03dbccf8c8678",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latency (API units)",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Latency (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.latency_raw[\"{#TUNNEL}\"]",
                                 "value_type": "FLOAT",
-                                "description": "Latency unit is not specified by Swagger.",
+                                "units": "ms",
+                                "description": "Mean of the 1-second health samples over the last minute, averaged over transports. Unit assumed to be milliseconds (not specified by the API).",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_llLatency.avg()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_llLatency) || 0; }\n  total += s / v.length; n++; }\nreturn n ? total / n : 0;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5671,17 +5691,18 @@
                             },
                             {
                                 "uuid": "0976856df1054d519522b2bc4d6bda98",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample packets local",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Packet rate local (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.packets_local[\"{#TUNNEL}\"]",
-                                "units": "packets",
+                                "value_type": "FLOAT",
+                                "units": "pps",
+                                "description": "Average packets per second over the last minute (mean of the 1-second health samples, summed over transports). Checked against transport counters: 'local' matches packets received from the peer (pktsIn), 'peer' matches packets sent to the peer (pktsOut).",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iPktsLocal.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iPktsLocal) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5708,17 +5729,18 @@
                             },
                             {
                                 "uuid": "b64578db68df411980829184cd320564",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample packets local ND",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Packet rate local ND (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.packets_local_nd[\"{#TUNNEL}\"]",
-                                "units": "packets",
+                                "value_type": "FLOAT",
+                                "units": "pps",
+                                "description": "Average per-second rate over the last minute (mean of the 1-second health samples, summed over transports). ND = non-data (keepalive/probe) traffic.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iPktsLocalND.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iPktsLocalND) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5745,17 +5767,18 @@
                             },
                             {
                                 "uuid": "2e8d1e0a8ebf4dc68d642445f43e100c",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample packets peer",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Packet rate peer (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.packets_peer[\"{#TUNNEL}\"]",
-                                "units": "packets",
+                                "value_type": "FLOAT",
+                                "units": "pps",
+                                "description": "Average packets per second over the last minute (mean of the 1-second health samples, summed over transports). Checked against transport counters: 'local' matches packets received from the peer (pktsIn), 'peer' matches packets sent to the peer (pktsOut).",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iPktsPeer.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iPktsPeer) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5782,17 +5805,18 @@
                             },
                             {
                                 "uuid": "d3cf5df7469d498b850521a5e64f9fb7",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Latest sample packets peer ND",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Packet rate peer ND (avg 1 min)",
                                 "type": "DEPENDENT",
                                 "key": "cgf_vpn.s2s.health.packets_peer_nd[\"{#TUNNEL}\"]",
-                                "units": "packets",
+                                "value_type": "FLOAT",
+                                "units": "pps",
+                                "description": "Average per-second rate over the last minute (mean of the 1-second health samples, summed over transports). ND = non-data (keepalive/probe) traffic.",
                                 "preprocessing": [
                                     {
-                                        "type": "JSONPATH",
+                                        "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "$.body.TunnelHealthSamples[*].TunnelHealthSampleValues[0].m_iPktsPeerND.sum()"
-                                        ],
-                                        "error_handler": "DISCARD_VALUE"
+                                            "// TunnelHealthSampleValues holds one sample per second (newest first, usually 60).\n// Per transport: average of all samples = per-second average over the last minute.\nvar b = JSON.parse(value); b = b.body || b; var t = b.TunnelHealthSamples || [];\nvar total = 0, n = 0;\nfor (var i = 0; i < t.length; i++) { var v = t[i].TunnelHealthSampleValues || []; if (!v.length) continue;\n  var s = 0; for (var j = 0; j < v.length; j++) { s += Number(v[j].m_iPktsPeerND) || 0; }\n  total += s / v.length; n++; }\nreturn total * 1;"
+                                        ]
                                     }
                                 ],
                                 "master_item": {
@@ -5946,6 +5970,174 @@
                                 ],
                                 "master_item": {
                                     "key": "raw_cgf_vpn_tunnels"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "Application",
+                                        "value": "Barracuda CGF"
+                                    },
+                                    {
+                                        "tag": "component",
+                                        "value": "vpn"
+                                    },
+                                    {
+                                        "tag": "tunnel",
+                                        "value": "{#TUNNEL_NAME}"
+                                    },
+                                    {
+                                        "tag": "type",
+                                        "value": "API"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "6c7964868f29492190bda6288647c9be",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Traffic in (from peer, avg 5 min)",
+                                "type": "DEPENDENT",
+                                "key": "cgf_vpn.s2s.traffic.bytes_in[\"{#TUNNEL}\"]",
+                                "value_type": "FLOAT",
+                                "units": "Bps",
+                                "description": "Rate calculated from the cumulative transport counter bytesIn of /rest/vpn/v1/tunnels/{tunnel} (polled with the raw tunnel details item, every 5 minutes). Counter resets after rekeying/reconnect may cause one missing value.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JSONPATH",
+                                        "parameters": [
+                                            "$.body.transport.bytesIn"
+                                        ],
+                                        "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "CHANGE_PER_SECOND"
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "raw_cgf_vpn_s2s_details[\"{#TUNNEL}\"]"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "Application",
+                                        "value": "Barracuda CGF"
+                                    },
+                                    {
+                                        "tag": "component",
+                                        "value": "vpn"
+                                    },
+                                    {
+                                        "tag": "tunnel",
+                                        "value": "{#TUNNEL_NAME}"
+                                    },
+                                    {
+                                        "tag": "type",
+                                        "value": "API"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "1719e3aaee3e445eaeb7e5a4088963bd",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Traffic out (to peer, avg 5 min)",
+                                "type": "DEPENDENT",
+                                "key": "cgf_vpn.s2s.traffic.bytes_out[\"{#TUNNEL}\"]",
+                                "value_type": "FLOAT",
+                                "units": "Bps",
+                                "description": "Rate calculated from the cumulative transport counter bytesOut of /rest/vpn/v1/tunnels/{tunnel} (polled with the raw tunnel details item, every 5 minutes). Counter resets after rekeying/reconnect may cause one missing value.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JSONPATH",
+                                        "parameters": [
+                                            "$.body.transport.bytesOut"
+                                        ],
+                                        "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "CHANGE_PER_SECOND"
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "raw_cgf_vpn_s2s_details[\"{#TUNNEL}\"]"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "Application",
+                                        "value": "Barracuda CGF"
+                                    },
+                                    {
+                                        "tag": "component",
+                                        "value": "vpn"
+                                    },
+                                    {
+                                        "tag": "tunnel",
+                                        "value": "{#TUNNEL_NAME}"
+                                    },
+                                    {
+                                        "tag": "type",
+                                        "value": "API"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "d148778ce3e648e6af2a54a38a1ebdea",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Packets in (from peer, avg 5 min)",
+                                "type": "DEPENDENT",
+                                "key": "cgf_vpn.s2s.traffic.packets_in[\"{#TUNNEL}\"]",
+                                "value_type": "FLOAT",
+                                "units": "pps",
+                                "description": "Rate calculated from the cumulative transport counter pktsIn of /rest/vpn/v1/tunnels/{tunnel} (polled with the raw tunnel details item, every 5 minutes). Counter resets after rekeying/reconnect may cause one missing value.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JSONPATH",
+                                        "parameters": [
+                                            "$.body.transport.pktsIn"
+                                        ],
+                                        "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "CHANGE_PER_SECOND"
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "raw_cgf_vpn_s2s_details[\"{#TUNNEL}\"]"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "Application",
+                                        "value": "Barracuda CGF"
+                                    },
+                                    {
+                                        "tag": "component",
+                                        "value": "vpn"
+                                    },
+                                    {
+                                        "tag": "tunnel",
+                                        "value": "{#TUNNEL_NAME}"
+                                    },
+                                    {
+                                        "tag": "type",
+                                        "value": "API"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "9a1e4e70b8864d1994e9663586fd6fdf",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Packets out (to peer, avg 5 min)",
+                                "type": "DEPENDENT",
+                                "key": "cgf_vpn.s2s.traffic.packets_out[\"{#TUNNEL}\"]",
+                                "value_type": "FLOAT",
+                                "units": "pps",
+                                "description": "Rate calculated from the cumulative transport counter pktsOut of /rest/vpn/v1/tunnels/{tunnel} (polled with the raw tunnel details item, every 5 minutes). Counter resets after rekeying/reconnect may cause one missing value.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JSONPATH",
+                                        "parameters": [
+                                            "$.body.transport.pktsOut"
+                                        ],
+                                        "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "CHANGE_PER_SECOND"
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "raw_cgf_vpn_s2s_details[\"{#TUNNEL}\"]"
                                 },
                                 "tags": [
                                     {
@@ -6160,7 +6352,7 @@
                         "graph_prototypes": [
                             {
                                 "uuid": "815deab134144bb4ba76be941188ab6e",
-                                "name": "S2S tunnel {#TUNNEL_NAME}: Effective bandwidth (API units)",
+                                "name": "S2S tunnel {#TUNNEL_NAME}: Effective bandwidth",
                                 "graph_items": [
                                     {
                                         "color": "1A7C11",
@@ -6668,29 +6860,13 @@
             },
             {
                 "uuid": "7f34e35eb1494f558a4aedea10b11365",
-                "name": "Firewall packet rate by traffic class",
+                "name": "Firewall forwarded packet rate",
                 "graph_items": [
                     {
                         "color": "1A7C11",
                         "item": {
                             "host": "Template Barracuda NG Firewall API",
                             "key": "cgf_fw.traffic.forward.packets"
-                        }
-                    },
-                    {
-                        "sortorder": "1",
-                        "color": "F63100",
-                        "item": {
-                            "host": "Template Barracuda NG Firewall API",
-                            "key": "cgf_fw.traffic.local.packets"
-                        }
-                    },
-                    {
-                        "sortorder": "2",
-                        "color": "2774A4",
-                        "item": {
-                            "host": "Template Barracuda NG Firewall API",
-                            "key": "cgf_fw.traffic.loopback.packets"
                         }
                     }
                 ]

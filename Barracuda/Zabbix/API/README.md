@@ -164,7 +164,7 @@ The **Network interface discovery** rule creates the following 10 items for each
 | Link negotiation | `cgf_if.negotiation["{#IFNAME}"]` |
 | Interface type | `cgf_if.medium["{#IFNAME}"]` |
 
-The **Site-to-site VPN tunnel discovery** rule filters tunnels using `{$CGF.VPN.S2S.TYPE.MATCHES}` and creates the following 25 items for each matching tunnel. `{#TUNNEL}` and `{#TUNNEL_NAME}` are replaced with tunnel values:
+The **Site-to-site VPN tunnel discovery** rule filters tunnels using `{$CGF.VPN.S2S.TYPE.MATCHES}` and creates the following items for each matching tunnel. `{#TUNNEL}` and `{#TUNNEL_NAME}` are replaced with tunnel values:
 
 | Item | Klucz prototypu |
 | --- | --- |
@@ -178,21 +178,19 @@ The **Site-to-site VPN tunnel discovery** rule filters tunnels using `{$CGF.VPN.
 | Encryption | `cgf_vpn.s2s.encryption["{#TUNNEL}"]` |
 | Authentication | `cgf_vpn.s2s.hashing["{#TUNNEL}"]` |
 | Raw health samples | `raw_cgf_vpn_s2s_health["{#TUNNEL}"]` |
-| Latency (API units) | `cgf_vpn.s2s.health.latency_raw["{#TUNNEL}"]` |
-| Effective bandwidth local (API units) | `cgf_vpn.s2s.health.effective_bw_local_raw["{#TUNNEL}"]` |
-| Effective bandwidth peer (API units) | `cgf_vpn.s2s.health.effective_bw_peer_raw["{#TUNNEL}"]` |
-| Latest sample bytes local | `cgf_vpn.s2s.health.bytes_local["{#TUNNEL}"]` |
-| Latest sample bytes local ND | `cgf_vpn.s2s.health.bytes_local_nd["{#TUNNEL}"]` |
-| Latest sample packets local | `cgf_vpn.s2s.health.packets_local["{#TUNNEL}"]` |
-| Latest sample packets local ND | `cgf_vpn.s2s.health.packets_local_nd["{#TUNNEL}"]` |
-| Latest sample drops local | `cgf_vpn.s2s.health.drops_local["{#TUNNEL}"]` |
-| Latest sample drops local ND | `cgf_vpn.s2s.health.drops_local_nd["{#TUNNEL}"]` |
-| Latest sample bytes peer | `cgf_vpn.s2s.health.bytes_peer["{#TUNNEL}"]` |
-| Latest sample bytes peer ND | `cgf_vpn.s2s.health.bytes_peer_nd["{#TUNNEL}"]` |
-| Latest sample packets peer | `cgf_vpn.s2s.health.packets_peer["{#TUNNEL}"]` |
-| Latest sample packets peer ND | `cgf_vpn.s2s.health.packets_peer_nd["{#TUNNEL}"]` |
-| Latest sample drops peer | `cgf_vpn.s2s.health.drops_peer["{#TUNNEL}"]` |
-| Latest sample drops peer ND | `cgf_vpn.s2s.health.drops_peer_nd["{#TUNNEL}"]` |
+| Latency (avg 1 min) | `cgf_vpn.s2s.health.latency_raw["{#TUNNEL}"]` |
+| Effective bandwidth local | `cgf_vpn.s2s.health.effective_bw_local_raw["{#TUNNEL}"]` |
+| Effective bandwidth peer | `cgf_vpn.s2s.health.effective_bw_peer_raw["{#TUNNEL}"]` |
+| Packet rate local / peer (avg 1 min) | `cgf_vpn.s2s.health.packets_local["{#TUNNEL}"]`, `cgf_vpn.s2s.health.packets_peer["{#TUNNEL}"]` |
+| Packet rate local / peer ND (avg 1 min) | `cgf_vpn.s2s.health.packets_local_nd["{#TUNNEL}"]`, `cgf_vpn.s2s.health.packets_peer_nd["{#TUNNEL}"]` |
+| Drop rate local / peer (avg 1 min) | `cgf_vpn.s2s.health.drops_local["{#TUNNEL}"]`, `cgf_vpn.s2s.health.drops_peer["{#TUNNEL}"]` |
+| Drop rate local / peer ND (avg 1 min) | `cgf_vpn.s2s.health.drops_local_nd["{#TUNNEL}"]`, `cgf_vpn.s2s.health.drops_peer_nd["{#TUNNEL}"]` |
+| Health sample bytes local / peer (API units, avg 1 min) | `cgf_vpn.s2s.health.bytes_local["{#TUNNEL}"]`, `cgf_vpn.s2s.health.bytes_peer["{#TUNNEL}"]` |
+| Health sample bytes local / peer ND (API units, avg 1 min) | `cgf_vpn.s2s.health.bytes_local_nd["{#TUNNEL}"]`, `cgf_vpn.s2s.health.bytes_peer_nd["{#TUNNEL}"]` |
+| Traffic in (from peer, avg 5 min) | `cgf_vpn.s2s.traffic.bytes_in["{#TUNNEL}"]` |
+| Traffic out (to peer, avg 5 min) | `cgf_vpn.s2s.traffic.bytes_out["{#TUNNEL}"]` |
+| Packets in (from peer, avg 5 min) | `cgf_vpn.s2s.traffic.packets_in["{#TUNNEL}"]` |
+| Packets out (to peer, avg 5 min) | `cgf_vpn.s2s.traffic.packets_out["{#TUNNEL}"]` |
 
 The **Site-to-site VPN tunnel family discovery** rule groups tunnel records by removing a trailing numeric thread suffix from `internal_name` (for example, `branch:1` and `branch:2` belong to the `branch` family). For each family it creates four items:
 
@@ -264,7 +262,8 @@ Available graphs cover CPU load, memory usage, free space on `/`, firewall traff
 ## Pre-production Checks
 
 - **Explicit CPU value types:** `cgf_cpu_usage`, `cpu.usage.avg5m`, and `cpu.usage.avg15m` have no `value_type` field in the export. Test the import on the target Zabbix version and set a numeric type if Zabbix does not supply one.
-- **VPN health metric interpretation:** items named `Latest sample` select `TunnelHealthSampleValues[0]` from each entry in `TunnelHealthSamples[*]` and aggregate values with `sum()`; latency uses `avg()`. Confirm that index `0` represents the intended sample in the API response, and verify the aggregation window and units. The export notes that Swagger does not specify units for latency or effective bandwidth.
+- **VPN health metrics:** `/rest/vpn/v1/tunnels/{tunnel}/tunnelhealth/samples` returns about 60 one-second samples per transport (newest first). The template averages all samples (per-second average over the last minute) and sums transports; latency is averaged. Checked on CGF 10.5: packet counts match the transport counters (`local` = received from the peer, `peer` = sent to the peer); effective bandwidth equals `kbitsPerLongSession*` and is in kbit/s (stored as bit/s); latency is assumed to be milliseconds. The `bytes` fields do not match the transport byte counters by a constant factor, so their unit is unknown - data rates come from the cumulative `transport.bytesIn/bytesOut` and `pktsIn/pktsOut` counters of the tunnel details (5 minute average).
+- **Firewall packet rates:** on CGF 10.5 the `local` and `loopback` `packets` fields of `/rest/firewall/v1/live` contain the byte rate of that class. `Firewall total throughput: packets per second` therefore uses forwarded packets only, and `Firewall total data throughput` uses forwarded + local traffic (loopback excluded).
 - **Optional QoS data:** missing QoS bands 0-7 are converted to `0`. Distinguish an absent field from actual zero traffic when reading graphs.
 - **Interface counter resets:** traffic, packet, and error counters are converted to per-second rates using `CHANGE_PER_SECOND`. Check initial values and possible spikes after a device restart or counter reset.
 - **Tunnel filter:** the default regular expression relies on the tunnel type returned by the API. Confirm that it includes the intended site-to-site tunnels and excludes client tunnels.

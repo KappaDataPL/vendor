@@ -14,22 +14,22 @@ Main sections included in the dashboard:
 
 - Box status overview
 - System information
-- Site-to-site VPN status and throughput
+- Site-to-site VPN status, tunnel traffic (in/out from transport counters), packet and drop rates, latency and bandwidth estimate
 - S2S VPN in/out and session volume over 24h
 - CPU breakdown and load overview
 - Memory usage
 - Management sessions and users
 - Firewall traffic and QoS analysis
 - Interface traffic, packets, inventory, and errors
-- Filesystem usage and root disk free space
+- Filesystems: state, size/used/free, free inodes, used space over time and a count of filesystems that are not OK
 - License and security subscription expiry/state
-- Uptime and session counters
+- Uptime, management sessions and concurrent firewall sessions
 
 ## Requirements
 
 Before importing the dashboard, make sure the following are in place:
 
-1. The Zabbix datasource is available in Grafana.
+1. The Zabbix datasource (plugin `alexanderzobnin-zabbix-datasource`) is available in Grafana. Table and stat panels that list items (Box Status, System Info, Site-to-Site Tunnels, Interface inventory, Filesystems, Licenses) query the Zabbix database directly, so a PostgreSQL datasource pointing to the Zabbix database (read-only user) is also required. The import maps them as `zabbix` and `Zabbix-Database`.
 2. The Barracuda CGF API template is imported into Zabbix.
 3. The firewall host is linked to the template.
 4. API access is configured with valid authentication and URL macros.
