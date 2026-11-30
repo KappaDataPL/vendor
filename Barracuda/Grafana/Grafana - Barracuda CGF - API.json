@@ -6951,7 +6951,7 @@
         "spec": {
           "id": 9,
           "title": "S2S tunnels down",
-          "description": "Liczba tuneli S2S, których stan zbiorczy (Aggregate state) to DOWN, czyli nie działa żaden aktywny transport. Tunel z częścią transportów w dół (DEGRADED) nie jest liczony.",
+          "description": "Site-to-site tunnel families in state DOWN on the active node only (HA: this node is active = 1, or a standalone box). A standby node has no active tunnels.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -6968,7 +6968,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "select count(*) filter (where upper(val) = 'DOWN') as \"down\" from (select (select ht.value from history_text ht where ht.itemid = i.itemid order by ht.clock desc limit 1) as val from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags in (0,4) and i.key_ like 'cgf_vpn.s2s.aggregate_state%') v"
+                        "rawSql": "select count(*) filter (where upper(v.val) = 'DOWN') as \"down\" from ( select (select ht.value from history_text ht where ht.itemid = i.itemid order by ht.clock desc limit 1) as val from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags in (0,4) and i.key_ like 'cgf_vpn.s2s.aggregate_state%' and coalesce((select hu.value from items a join history_uint hu on hu.itemid = a.itemid where a.hostid = h.hostid and a.key_ = 'cgf_ha.local_active' and a.status = 0 order by hu.clock desc limit 1), 1) = 1 ) v"
                       },
                       "labels": {
                         "grafana.app/export-label": "grafana-postgresql-datasource-1",
