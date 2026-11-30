@@ -4886,22 +4886,6 @@
                                         "tag": "type",
                                         "value": "API"
                                     }
-                                ],
-                                "trigger_prototypes": [
-                                    {
-                                        "uuid": "7d6bcf7950764672af184fb6e265995c",
-                                        "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}",
-                                        "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days",
-                                        "priority": "WARNING",
-                                        "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
-                                        "manual_close": "YES",
-                                        "dependencies": [
-                                            {
-                                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days (active node)",
-                                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1"
-                                            }
-                                        ]
-                                    }
                                 ]
                             },
                             {
@@ -5133,40 +5117,52 @@
                                         "tag": "type",
                                         "value": "API"
                                     }
-                                ],
-                                "trigger_prototypes": [
-                                    {
-                                        "uuid": "b06c5c8ac7d64fb1854a03d6c72cb4bb",
-                                        "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.DAYS:\"{#SUBSCRIPTION}\"}",
-                                        "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days",
-                                        "priority": "WARNING",
-                                        "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
-                                        "manual_close": "YES",
-                                        "dependencies": [
-                                            {
-                                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days (active node)",
-                                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.DAYS:\"{#SUBSCRIPTION}\"} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1"
-                                            }
-                                        ]
-                                    }
                                 ]
                             }
                         ],
                         "trigger_prototypes": [
                             {
+                                "uuid": "7d6bcf7950764672af184fb6e265995c",
+                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days",
+                                "priority": "WARNING",
+                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. Evaluated only on the node that runs the services (active HA node or standalone box): a standby node does not download signatures while the services run on the partner.",
+                                "manual_close": "YES",
+                                "dependencies": [
+                                    {
+                                        "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days (high)",
+                                        "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1"
+                                    }
+                                ]
+                            },
+                            {
                                 "uuid": "6367fe25d97442b6a5504acbb5f8d03e",
                                 "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1",
-                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days (active node)",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days (high)",
                                 "priority": "HIGH",
-                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
+                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. Evaluated only on the node that runs the services (active HA node or standalone box): a standby node does not download signatures while the services run on the partner.",
                                 "manual_close": "YES"
                             },
                             {
-                                "uuid": "544d8a2a2b3f4b62ab1b49ac06efb157",
+                                "uuid": "b06c5c8ac7d64fb1854a03d6c72cb4bb",
                                 "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.DAYS:\"{#SUBSCRIPTION}\"} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1",
-                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days (active node)",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days",
+                                "priority": "WARNING",
+                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. Evaluated only on the node that runs the services (active HA node or standalone box): a standby node does not download signatures while the services run on the partner.",
+                                "manual_close": "YES",
+                                "dependencies": [
+                                    {
+                                        "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days (high)",
+                                        "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.HIGH.DAYS:\"{#SUBSCRIPTION}\"} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "544d8a2a2b3f4b62ab1b49ac06efb157",
+                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.HIGH.DAYS:\"{#SUBSCRIPTION}\"} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days (high)",
                                 "priority": "HIGH",
-                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
+                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. Evaluated only on the node that runs the services (active HA node or standalone box): a standby node does not download signatures while the services run on the partner.",
                                 "manual_close": "YES"
                             }
                         ],
@@ -6719,12 +6715,12 @@
                     {
                         "macro": "{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}",
                         "value": "2",
-                        "description": "Warning when a subscription has not checked for updates for more than N days"
+                        "description": "Warning when a subscription has not checked for updates for more than N days (active node)"
                     },
                     {
                         "macro": "{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH}",
                         "value": "7",
-                        "description": "High (active node only) when a subscription has not checked for updates for more than N days"
+                        "description": "High when a subscription has not checked for updates for more than N days (active node)"
                     },
                     {
                         "macro": "{$CGF.SIGNATURE.MAXAGE.DAYS}",
@@ -6734,6 +6730,16 @@
                     {
                         "macro": "{$CGF.SIGNATURE.MAXAGE.DAYS:\"ATD\"}",
                         "value": "45",
+                        "description": "ATP botnet/spyware database is updated less often"
+                    },
+                    {
+                        "macro": "{$CGF.SIGNATURE.MAXAGE.HIGH.DAYS}",
+                        "value": "14",
+                        "description": "High when a subscription signature database is older than N days (active node; context per subscription name)"
+                    },
+                    {
+                        "macro": "{$CGF.SIGNATURE.MAXAGE.HIGH.DAYS:\"ATD\"}",
+                        "value": "90",
                         "description": "ATP botnet/spyware database is updated less often"
                     },
                     {

@@ -4783,7 +4783,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/S2S tunnel (.*): Latest sample packets (local|peer)/",
+                      "regex": "/S2S tunnel (.*): Packet rate (local|peer) \\(avg 1 min\\)/",
                       "renamePattern": "$1 $2"
                     }
                   }
@@ -4966,7 +4966,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/S2S tunnel (.*): Latest sample bytes (local|peer)/",
+                      "regex": "/S2S tunnel (.*): Traffic (in|out) \\(.*\\)/",
                       "renamePattern": "$1 $2"
                     }
                   }
@@ -5149,7 +5149,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/S2S tunnel (.*): Latest sample drops (local|peer)/",
+                      "regex": "/S2S tunnel (.*): Drop rate (local|peer) \\(avg 1 min\\)/",
                       "renamePattern": "$1 $2"
                     }
                   }
@@ -5332,7 +5332,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/.*S2S tunnel (.*): Effective bandwidth local \\(API units\\)/",
+                      "regex": "/S2S tunnel (.*): Effective bandwidth local/",
                       "renamePattern": "$1"
                     }
                   }
@@ -5480,7 +5480,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/.*S2S tunnel (.*): Effective bandwidth peer \\(API units\\)/",
+                      "regex": "/S2S tunnel (.*): Effective bandwidth peer/",
                       "renamePattern": "$1"
                     }
                   }
@@ -5628,7 +5628,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/S2S tunnel (.*): Latency \\(API units\\)/",
+                      "regex": "/S2S tunnel (.*): Latency \\(avg 1 min\\)/",
                       "renamePattern": "$1"
                     }
                   }
@@ -5945,7 +5945,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/S2S tunnel (.*): Effective bandwidth (local|peer) \\(API units\\)/",
+                      "regex": "/S2S tunnel (.*): Effective bandwidth (local|peer)/",
                       "renamePattern": "$1 $2"
                     }
                   }
@@ -6555,7 +6555,7 @@
                   "group": "renameByRegex",
                   "spec": {
                     "options": {
-                      "regex": "/.*S2S tunnel (.*): Latency \\(API units\\)/",
+                      "regex": "/S2S tunnel (.*): Latency \\(avg 1 min\\)/",
                       "renamePattern": "$1"
                     }
                   }

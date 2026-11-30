@@ -136,7 +136,7 @@ The template also creates discovery items for non-root filesystems, license obje
   - `cgf_subscription.update_age_days` - days since the signature database was updated (`lastUpdate`; IPS, malware protection, ATP),
   - `cgf_subscription.check_age_days` - days since the last check for updates (attribute `Last Check for Updates`, reported for IPS),
   - `cgf_subscription.signature_version` - database / pattern version.
-  Triggers: Warning when the database is older than `{$CGF.SIGNATURE.MAXAGE.DAYS}` (context per subscription, e.g. `{$CGF.SIGNATURE.MAXAGE.DAYS:"ATD"}`) or no update check for more than `{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}` days; High for the same conditions (check: `{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH}`) on the active HA node only. A standby node gets the Warning, because outdated signatures there matter after a failover.
+  Triggers (only on the node that runs the services - active HA node or standalone box; a standby node does not download signatures while the services run on its partner): Warning when the database is older than `{$CGF.SIGNATURE.MAXAGE.DAYS}` (context per subscription, e.g. `{$CGF.SIGNATURE.MAXAGE.DAYS:"ATD"}`) or there was no update check for more than `{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}` days; High above `{$CGF.SIGNATURE.MAXAGE.HIGH.DAYS}` / `{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH}`.
 - **Box service discovery** adds a state item and a High trigger for every box service from `/rest/control/v1/box/services` (except `boxfw`, `control`, `restd` and `bsnmp`, which have dedicated items).
 - **Server service discovery** adds a state item for every server service from `/rest/control/v1/service-container` (for example NGFW, VPN, AV, URL). Its High trigger fires only when `HA: this node is active` is `1`, because on a standby node these services are normally in state `block`.
 - **REST API token discovery** adds days-until-expiry, validity and expiry-timestamp items for every token returned by `REST API tokens: validity`, with Warning (`{$CGF.TOKEN.EXPIRE.WARN}`), High (`{$CGF.TOKEN.EXPIRE.HIGH}`) and Disaster (expired or invalid) triggers.
@@ -224,6 +224,7 @@ Aggregate state is `UP` when all non-passive threads are up, `DEGRADED` when onl
 | `{$CGF.VPN.S2S.TYPE.MATCHES}` | Regular expression for site-to-site tunnel types; default `(?i).*(site.*site\|s2s).*`. Adapt it to values returned by your API. |
 | `{$CGF.FW.SESSIONS.MAXCOUNT}` | Maximum number of connections requested to count sessions; must be higher than the real session count; default `100000`. |
 | `{$CGF.SIGNATURE.MAXAGE.DAYS}` | Maximum age of a subscription signature database in days; default `7`, `{$CGF.SIGNATURE.MAXAGE.DAYS:"ATD"}` = `45` (the ATP botnet/spyware database changes less often). |
+| `{$CGF.SIGNATURE.MAXAGE.HIGH.DAYS}` | High threshold for the signature database age; default `14`, `{$CGF.SIGNATURE.MAXAGE.HIGH.DAYS:"ATD"}` = `90`. |
 | `{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}` / `{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH}` | Days without an update check for Warning / High; defaults `2` / `7`. |
 | `{$CGF.EXPIRY.WARN.DAYS}` | Warning threshold for license and subscription expiry in days (per entry); default `30`. |
 | `{$CGF.EXPIRY.HIGH.DAYS}` | High threshold for the earliest license / subscription expiry on the box; default `14`. |
