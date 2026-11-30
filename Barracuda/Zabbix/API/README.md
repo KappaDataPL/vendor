@@ -220,6 +220,22 @@ Aggregate state is `UP` when all non-passive threads are up, `DEGRADED` when onl
 
 HTTP items are polled directly by the Zabbix server or proxy responsible for the host. The API must be reachable from that system, and the firewall's TLS certificate must be trusted by the Zabbix environment. Verify token permissions and required endpoints for the CGF version in use.
 
+### Polling Intervals
+
+Raw HTTP items are polled every minute by default. Data that changes slowly is polled less often to reduce load on the firewall's REST API and the number of API requests in its logs:
+
+| Item | Interval |
+| --- | --- |
+| `raw_cgf_box_info` (model, release, uptime, timezone) | 1h |
+| `raw_cgf_vpn_s2s_accounting` (24-hour VPN statistics) | 15m |
+| `raw_cgf_box_disks` | 10m |
+| `raw_cgf_box_interfaces` | 5m |
+| `raw_cgf_vpn_tunnels` | 3m |
+| `cgf_api_tokens` (script) | 6h |
+| Discovery rules | 1h |
+
+Dependent items inherit the interval of their master item. Note that a template import overwrites intervals changed in Zabbix, so keep them in this file.
+
 ## Triggers and Graphs
 
 The template has triggers for a missing API response, unhealthy firewall or license states, high memory or CPU usage, filesystem usage above warning or critical percentage thresholds (with hysteresis and a fill-up forecast), expiring or expired licenses and subscriptions, box and server services that are not up, an interface link state other than `up`, an S2S tunnel state other than `UP`, expiring REST API tokens, and an HA pair with no active node. RESTD, control, boxfw, and bsnmp service triggers account for HA state when evaluating the active node.

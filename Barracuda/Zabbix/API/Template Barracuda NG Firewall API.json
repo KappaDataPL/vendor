@@ -2989,6 +2989,7 @@
                         "name": "Raw box disks",
                         "type": "HTTP_AGENT",
                         "key": "raw_cgf_box_disks",
+                        "delay": "10m",
                         "value_type": "LOG",
                         "url": "{$API_URL}/rest/control/v1/box/disks",
                         "query_fields": [
@@ -3032,6 +3033,7 @@
                         "name": "Raw box info",
                         "type": "HTTP_AGENT",
                         "key": "raw_cgf_box_info",
+                        "delay": "1h",
                         "value_type": "LOG",
                         "url": "{$API_URL}/rest/control/v1/box/info",
                         "query_fields": [
@@ -3075,6 +3077,7 @@
                         "name": "Raw interfaces",
                         "type": "HTTP_AGENT",
                         "key": "raw_cgf_box_interfaces",
+                        "delay": "5m",
                         "value_type": "LOG",
                         "url": "{$API_URL}/rest/control/v1/box/net/interfaces",
                         "query_fields": [
@@ -3571,6 +3574,7 @@
                         "name": "Raw site-to-site VPN accounting (24h)",
                         "type": "HTTP_AGENT",
                         "key": "raw_cgf_vpn_s2s_accounting",
+                        "delay": "15m",
                         "history": "0",
                         "value_type": "LOG",
                         "url": "{$API_URL}/rest/vpn/v1/tunnels/accounting/stats",
@@ -3635,6 +3639,7 @@
                         "name": "Raw VPN tunnel inventory",
                         "type": "HTTP_AGENT",
                         "key": "raw_cgf_vpn_tunnels",
+                        "delay": "3m",
                         "history": "0",
                         "value_type": "LOG",
                         "url": "{$API_URL}/rest/vpn/v1/tunnels",
