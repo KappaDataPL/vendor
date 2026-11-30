@@ -4862,7 +4862,20 @@
                                     {
                                         "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "var b = JSON.parse(value); b = b.body || b; var s = (b.subscriptions || []).filter(function (x) { return x.name === '{#SUBSCRIPTION}'; })[0];\nvar a = s && (s.attributes || []).filter(function (x) { return /last check for updates/i.test(x.name); })[0];\nif (!a) { throw 'no update check attribute'; }\n// e.g. 'Monday, 30. November 2026'\nvar m = String(a.value).match(/(\\d{1,2})\\.\\s*([A-Za-z]+)\\s+(\\d{4})/); if (!m) { throw 'unknown date format: ' + a.value; }\nvar months = ['january','february','march','april','may','june','july','august','september','october','november','december'];\nvar mi = months.indexOf(m[2].toLowerCase()); if (mi < 0) { throw 'unknown month: ' + m[2]; }\nvar d = new Date(Number(m[3]), mi, Number(m[1]));\nreturn Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));"
+                                            "var b = JSON.parse(value); b = b.body || b; var s = (b.subscriptions || []).filter(function (x) { return x.name === '{#SUBSCRIPTION}'; })[0];\nvar a = s && (s.attributes || []).filter(function (x) { return /last check for updates/i.test(x.name); })[0];\n// modules without this attribute (e.g. EU, SDWan, ATD) return NONE - discarded by the next step, item stays without data\nreturn a ? String(a.value) : 'NONE';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "NOT_MATCHES_REGEX",
+                                        "parameters": [
+                                            "^NONE$"
+                                        ],
+                                        "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "// e.g. 'Monday, 30. November 2026' - unknown format makes the item unsupported (visible)\nvar m = String(value).match(/(\\d{1,2})\\.\\s*([A-Za-z]+)\\s+(\\d{4})/); if (!m) { throw 'unknown date format: ' + value; }\nvar months = ['january','february','march','april','may','june','july','august','september','october','november','december'];\nvar mi = months.indexOf(m[2].toLowerCase()); if (mi < 0) { throw 'unknown month: ' + m[2]; }\nvar d = new Date(Number(m[3]), mi, Number(m[1]));\nreturn Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));"
                                         ]
                                     }
                                 ],
@@ -4970,8 +4983,15 @@
                                     {
                                         "type": "JAVASCRIPT",
                                         "parameters": [
-                                            "var b = JSON.parse(value); b = b.body || b; var s = (b.subscriptions || []).filter(function (x) { return x.name === '{#SUBSCRIPTION}'; })[0];\nvar a = s && (s.attributes || []).filter(function (x) { return /(db|pattern|database) version|botnet/i.test(x.name) || /database version/i.test(x.value); })[0];\nif (!a) { throw 'no version attribute'; }\nreturn a.name + ': ' + a.value;"
+                                            "var b = JSON.parse(value); b = b.body || b; var s = (b.subscriptions || []).filter(function (x) { return x.name === '{#SUBSCRIPTION}'; })[0];\nvar a = s && (s.attributes || []).filter(function (x) { return /(db|pattern|database) version|botnet/i.test(x.name) || /database version/i.test(x.value); })[0];\n// modules without this attribute (e.g. EU, SDWan, ATD) return NONE - discarded by the next step, item stays without data\nreturn a ? a.name + ': ' + a.value : 'NONE';"
                                         ]
+                                    },
+                                    {
+                                        "type": "NOT_MATCHES_REGEX",
+                                        "parameters": [
+                                            "^NONE$"
+                                        ],
+                                        "error_handler": "DISCARD_VALUE"
                                     },
                                     {
                                         "type": "DISCARD_UNCHANGED_HEARTBEAT",
@@ -5175,6 +5195,14 @@
                                 "path": "$.description"
                             },
                             {
+                                "lld_macro": "{#HAS_SIGNATURE_VERSION}",
+                                "path": "$.has_signature_version"
+                            },
+                            {
+                                "lld_macro": "{#HAS_UPDATE_CHECK}",
+                                "path": "$.has_update_check"
+                            },
+                            {
                                 "lld_macro": "{#STATUS}",
                                 "path": "$.status"
                             },
@@ -5188,6 +5216,52 @@
                                 "type": "JSONPATH",
                                 "parameters": [
                                     "$.body.subscriptions"
+                                ]
+                            },
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "// flags for LLD overrides: modules without these attributes get no check_age_days / signature_version items\nreturn JSON.stringify(JSON.parse(value).map(function (s) {\n  var at = s.attributes || [];\n  s.has_update_check = at.some(function (x) { return /last check for updates/i.test(x.name); }) ? 1 : 0;\n  s.has_signature_version = at.some(function (x) { return /(db|pattern|database) version|botnet/i.test(x.name) || /database version/i.test(x.value); }) ? 1 : 0;\n  return s;\n}));"
+                                ]
+                            }
+                        ],
+                        "overrides": [
+                            {
+                                "name": "No update check attribute",
+                                "step": "1",
+                                "filter": {
+                                    "conditions": [
+                                        {
+                                            "macro": "{#HAS_UPDATE_CHECK}",
+                                            "value": "^0$"
+                                        }
+                                    ]
+                                },
+                                "operations": [
+                                    {
+                                        "operator": "REGEXP",
+                                        "value": "Days since last update check$",
+                                        "discover": "NO_DISCOVER"
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "No signature version attribute",
+                                "step": "2",
+                                "filter": {
+                                    "conditions": [
+                                        {
+                                            "macro": "{#HAS_SIGNATURE_VERSION}",
+                                            "value": "^0$"
+                                        }
+                                    ]
+                                },
+                                "operations": [
+                                    {
+                                        "operator": "REGEXP",
+                                        "value": "Signature version$",
+                                        "discover": "NO_DISCOVER"
+                                    }
                                 ]
                             }
                         ]
