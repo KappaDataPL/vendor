@@ -87,9 +87,9 @@ The following is the full list of items defined directly in the template. Items 
 | HA secondary active | `cgf_ha_secondary_active` |
 | HA status | `cgf_ha_status` |
 | HA: this node is active | `cgf_ha.local_active` |
+| Raw server services | `raw_cgf_server_services` |
 
 On a box without HA, the HA endpoint `/rest/control/v1/service-container-control/ha` returns HTTP 503 with the message `Box is not part of an HA setup`. The template accepts this response and treats the box as standalone: `HA box state` and `HA status` become `standalone`, `HA primary active` is `1`, `HA secondary active` is `0`, and `HA: this node is active` is `1`, so the HA items stay supported and the service and VPN triggers evaluate the box as the active node. Any other 503 response still makes the items unsupported.
-| Raw server services | `raw_cgf_server_services` |
 
 ### Licenses, Subscriptions, and REST API Tokens
 
@@ -110,6 +110,9 @@ Entries without an expiry date are ignored in the expiry calculation, and entrie
 | Item | Klucz |
 | --- | --- |
 | Raw firewall live statistics | `raw_cgf_fw_live` |
+| Raw firewall sessions | `raw_cgf_fw_sessions` |
+| Firewall sessions total | `cgf_fw.connections.total` |
+| Firewall connection list truncated | `cgf_fw.connections.limited` |
 | Firewall Forwarded: bytes per second | `cgf_fw.traffic.forward.bps` |
 | Firewall Forwarded: packets per second | `cgf_fw.traffic.forward.packets` |
 | Firewall Local: bytes per second | `cgf_fw.traffic.local.bps` |
@@ -118,6 +121,8 @@ Entries without an expiry date are ignored in the expiry calculation, and entrie
 | Firewall Loopback: packets per second | `cgf_fw.traffic.loopback.packets` |
 | Raw active management sessions | `raw_cgf_box_sessions` |
 | Active management sessions | `cgf_box_sessions_count` |
+
+The CGF REST API has no separate counter of concurrent sessions: `/rest/firewall/v1/live` returns the connection list and `total` is the number of returned connections, capped by the `count` parameter (with `count=1000` the value is always 1000 on a busy box). The template therefore uses two requests: `raw_cgf_fw_live` (`full=true`, `count=1`, every minute) for traffic and QoS band counters, and `raw_cgf_fw_sessions` (`full=false`, `count={$CGF.FW.SESSIONS.MAXCOUNT}`, every 5 minutes) for the session count. The second response can be a few MB on busy boxes; preprocessing keeps only `total` and `limited`. `/rest/firewall/v1/statistics` reports sessions started in a time window (hours/days), not concurrent sessions.
 
 QoS bands have byte-rate and packet-rate items for each band from 0 through 7. Their keys are `cgf_fw.traffic.bandN.bps` and `cgf_fw.traffic.bandN.packets`, where `N` is the band number.
 
@@ -215,6 +220,7 @@ Aggregate state is `UP` when all non-passive threads are up, `DEGRADED` when onl
 | `{$CGF.DISK.USED.WARN}` | Filesystem usage warning threshold; default `70%`. Override per host if a filesystem regularly fills with logs during the day (for example `/phion0`). |
 | `{$CGF.DISK.USED.CRIT}` | Filesystem usage critical threshold; default `90%`. |
 | `{$CGF.VPN.S2S.TYPE.MATCHES}` | Regular expression for site-to-site tunnel types; default `(?i).*(site.*site\|s2s).*`. Adapt it to values returned by your API. |
+| `{$CGF.FW.SESSIONS.MAXCOUNT}` | Maximum number of connections requested to count sessions; must be higher than the real session count; default `100000`. |
 | `{$CGF.EXPIRY.WARN.DAYS}` | Warning threshold for license and subscription expiry in days (per entry); default `30`. |
 | `{$CGF.EXPIRY.HIGH.DAYS}` | High threshold for the earliest license / subscription expiry on the box; default `14`. |
 | `{$CGF.TOKEN.EXPIRE.WARN}` | Warning threshold for REST API token expiry in days; default `30`. |
@@ -233,6 +239,7 @@ Raw HTTP items are polled every minute by default. Data that changes slowly is p
 | `raw_cgf_box_disks` | 10m |
 | `raw_cgf_box_interfaces` | 5m |
 | `raw_cgf_vpn_tunnels` | 3m |
+| `raw_cgf_fw_sessions` (session count, large response) | 5m |
 | `cgf_api_tokens` (script) | 6h |
 | Discovery rules | 1h |
 

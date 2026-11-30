@@ -1408,7 +1408,7 @@
                         "name": "Firewall connection list truncated",
                         "type": "DEPENDENT",
                         "key": "cgf_fw.connections.limited",
-                        "description": "1 means the API truncated the connection list at count=1000; the reported total may then be capped.",
+                        "description": "1 means the API returned exactly {$CGF.FW.SESSIONS.MAXCOUNT} connections, so the session total is capped - increase the macro.",
                         "preprocessing": [
                             {
                                 "type": "JSONPATH",
@@ -1424,7 +1424,7 @@
                             }
                         ],
                         "master_item": {
-                            "key": "raw_cgf_fw_live"
+                            "key": "raw_cgf_fw_sessions"
                         },
                         "tags": [
                             {
@@ -1446,6 +1446,7 @@
                                 "expression": "last(/Template Barracuda NG Firewall API/cgf_fw.connections.limited)=1",
                                 "name": "Firewall connection total may be capped by API limit",
                                 "priority": "WARNING",
+                                "description": "The session count reached {$CGF.FW.SESSIONS.MAXCOUNT}, so 'Firewall sessions total' is capped. Increase {$CGF.FW.SESSIONS.MAXCOUNT}.",
                                 "tags": [
                                     {
                                         "tag": "component",
@@ -1461,7 +1462,7 @@
                         "type": "DEPENDENT",
                         "key": "cgf_fw.connections.total",
                         "units": "sessions",
-                        "description": "Total number of firewall connections reported by the live endpoint. The count query limits the returned connection list, not this total field.",
+                        "description": "Number of firewall connections (forward, local, loopback; IPv4 and IPv6). Valid as long as 'Firewall connection list truncated' is 0.",
                         "preprocessing": [
                             {
                                 "type": "JSONPATH",
@@ -1471,7 +1472,7 @@
                             }
                         ],
                         "master_item": {
-                            "key": "raw_cgf_fw_live"
+                            "key": "raw_cgf_fw_sessions"
                         },
                         "tags": [
                             {
@@ -3408,6 +3409,7 @@
                         "key": "raw_cgf_fw_live",
                         "history": "0",
                         "value_type": "LOG",
+                        "description": "Live firewall traffic counters (forward, local, loopback and QoS bands). full=true is required for the band data; count=1 keeps the response small because the connection list is not used here.",
                         "url": "{$API_URL}/rest/firewall/v1/live",
                         "query_fields": [
                             {
@@ -3420,7 +3422,94 @@
                             },
                             {
                                 "name": "count",
-                                "value": "1000"
+                                "value": "1"
+                            },
+                            {
+                                "name": "forward",
+                                "value": "true"
+                            },
+                            {
+                                "name": "localIn",
+                                "value": "true"
+                            },
+                            {
+                                "name": "localOut",
+                                "value": "true"
+                            },
+                            {
+                                "name": "loopback",
+                                "value": "true"
+                            },
+                            {
+                                "name": "ipv4",
+                                "value": "true"
+                            },
+                            {
+                                "name": "ipv6",
+                                "value": "true"
+                            }
+                        ],
+                        "headers": [
+                            {
+                                "name": "accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "name": "X-API-Token",
+                                "value": "{$API_AUTH}"
+                            }
+                        ],
+                        "output_format": "JSON",
+                        "tags": [
+                            {
+                                "tag": "Application",
+                                "value": "Barracuda CGF"
+                            },
+                            {
+                                "tag": "component",
+                                "value": "firewall"
+                            },
+                            {
+                                "tag": "tag",
+                                "value": "raw"
+                            },
+                            {
+                                "tag": "type",
+                                "value": "API"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "f6d982d92ce244c8a3c876542a301809",
+                        "name": "Raw firewall sessions",
+                        "type": "HTTP_AGENT",
+                        "key": "raw_cgf_fw_sessions",
+                        "delay": "5m",
+                        "history": "0",
+                        "value_type": "LOG",
+                        "description": "Firewall connection count. The live endpoint returns 'total' = number of returned connections, capped by the 'count' parameter, so count must be higher than the real number of sessions ({$CGF.FW.SESSIONS.MAXCOUNT}). full=false keeps each entry short; the response can still be a few MB on busy boxes, hence the 5 minute interval. Only total and limited are kept after preprocessing.",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var r = JSON.parse(value); var b = r.body || r;\n// Keep only the counters; the connection list is large and not needed.\nreturn JSON.stringify({ body: { total: b.total, limited: b.limited } });"
+                                ]
+                            }
+                        ],
+                        "timeout": "30s",
+                        "url": "{$API_URL}/rest/firewall/v1/live",
+                        "query_fields": [
+                            {
+                                "name": "envelope",
+                                "value": "false"
+                            },
+                            {
+                                "name": "full",
+                                "value": "false"
+                            },
+                            {
+                                "name": "count",
+                                "value": "{$CGF.FW.SESSIONS.MAXCOUNT}"
                             },
                             {
                                 "name": "forward",
@@ -6400,6 +6489,11 @@
                         "macro": "{$CGF.EXPIRY.WARN.DAYS}",
                         "value": "30",
                         "description": "Warning threshold for license and subscription expiry in days."
+                    },
+                    {
+                        "macro": "{$CGF.FW.SESSIONS.MAXCOUNT}",
+                        "value": "100000",
+                        "description": "Upper limit of connections requested from /rest/firewall/v1/live to count sessions; must exceed the real session count"
                     },
                     {
                         "macro": "{$CGF.MEMORY.USAGE.MAX}",
