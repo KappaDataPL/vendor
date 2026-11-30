@@ -4470,8 +4470,8 @@
         "kind": "Panel",
         "spec": {
           "id": 42,
-          "title": "Licenses",
-          "description": "Jeden wiersz na licencję. Days left to najbliższa data wśród jej modułów; State pokazuje stan inny niż ok, jeśli ma go którykolwiek moduł. Moduły bez danych są pominięte.",
+          "title": "Security subscriptions and licenses",
+          "description": "Security subscriptions of each box (Not Purchased entries hidden) with expiry, signature version, age of the signature database and of the last update check. The 'Licenses' row summarises all license entries (base license, Host-ID binding and modules): state 'not ok' means an invalid or expired license.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4488,7 +4488,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "with v as (select h.host, substring(i.name from '^License (.*): [^:]+$') as nm, substring(i.name from ': ([^:]+)$') as attr, case i.value_type when 4 then (select ht.value from history_text ht where ht.itemid = i.itemid order by ht.clock desc limit 1) else (select round(hf.value::numeric)::text from history hf where hf.itemid = i.itemid order by hf.clock desc limit 1) end as val from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags = 4 and i.value_type in (0,4) and i.key_ like 'cgf_license.%'), m as (select host, coalesce(substring(nm from '^[0-9]+-[A-Za-z]+-[A-Za-z0-9]+-(.*)-[0-9]+(?: \\[.*\\])?$'), regexp_replace(nm, ' \\[.*\\]$', '')) as product, max(val) filter (where attr = 'State') as st, max(val) filter (where attr = 'Status') as stt, (max(val) filter (where attr = 'Days until expiry'))::bigint as days from v group by host, nm having (max(val) filter (where attr = 'Days until expiry'))::bigint < 99999) select host as \"Host\", product as \"Product\", coalesce(max(st) filter (where st <> 'ok'), 'ok') as \"State\", string_agg(distinct stt, ', ') as \"Status\", min(days) as \"Days left\" from m group by host, product order by 5, 1, 2"
+                        "rawSql": "with i as ( select h.host, i.itemid, i.value_type, split_part(i.key_, '[', 1) as k, substring(i.key_ from '\\[\"(.*)\"\\]') as sub, substring(i.name from '^Subscription [^ ]+ \\((.*)\\):') as descr from items i join hosts h on h.hostid = i.hostid where h.host in ($Hostname) and h.status = 0 and i.status = 0 and i.flags = 4 and i.key_ like 'cgf_subscription.%[%' ), v as ( select host, sub, descr, k, case when value_type = 4 then (select ht.value from history_text ht where ht.itemid = i.itemid order by ht.clock desc limit 1) else (select round(hf.value::numeric, 1)::text from history hf where hf.itemid = i.itemid order by hf.clock desc limit 1) end as val from i ), s as ( select host as \"Host\", coalesce(max(descr), sub) || ' (' || sub || ')' as \"Subscription\", max(val) filter (where k = 'cgf_subscription.state') as \"State\", max(val) filter (where k = 'cgf_subscription.status') as \"Status\", nullif((max(val) filter (where k = 'cgf_subscription.expires_days'))::numeric, 99999) as \"Days left\", max(val) filter (where k = 'cgf_subscription.signature_version') as \"Signatures\", (max(val) filter (where k = 'cgf_subscription.update_age_days'))::numeric as \"Updated (days ago)\", (max(val) filter (where k = 'cgf_subscription.check_age_days'))::numeric as \"Last check (days ago)\" from v group by host, sub having coalesce(max(val) filter (where k = 'cgf_subscription.status'), '') not ilike '%not purchased%' ), l as ( select h.host as \"Host\", 'Licenses (base license and modules)' as \"Subscription\", case when (select hu.value from items x join history_uint hu on hu.itemid = x.itemid where x.hostid = h.hostid and x.key_ = 'cgf_license.not_ok_count' order by hu.clock desc limit 1) > 0 then 'not ok' else 'ok' end as \"State\", 'earliest: ' || coalesce((select ht.value from items x join history_text ht on ht.itemid = x.itemid where x.hostid = h.hostid and x.key_ = 'cgf_license.min_expires_name' order by ht.clock desc limit 1), '-') as \"Status\", nullif((select hu.value from items x join history_uint hu on hu.itemid = x.itemid where x.hostid = h.hostid and x.key_ = 'cgf_license.min_expires_days' order by hu.clock desc limit 1)::numeric, 99999) as \"Days left\", null::text as \"Signatures\", null::numeric as \"Updated (days ago)\", null::numeric as \"Last check (days ago)\" from hosts h where h.host in ($Hostname) and h.status = 0 and exists (select 1 from items x where x.hostid = h.hostid and x.key_ = 'cgf_license.min_expires_days') ) select * from l union all select * from s order by 1, 2"
                       },
                       "labels": {
                         "grafana.app/export-label": "grafana-postgresql-datasource-1",
@@ -4539,93 +4539,16 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Host"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.width",
-                        "value": 130
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Kind"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.width",
-                        "value": 110
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "State"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.width",
-                        "value": 100
-                      },
-                      {
-                        "id": "custom.cellOptions",
-                        "value": {
-                          "mode": "basic",
-                          "type": "color-background"
-                        }
-                      },
-                      {
-                        "id": "mappings",
-                        "value": [
-                          {
-                            "options": {
-                              "critical": {
-                                "color": "red",
-                                "index": 4
-                              },
-                              "error": {
-                                "color": "red",
-                                "index": 2
-                              },
-                              "fail": {
-                                "color": "red",
-                                "index": 3
-                              },
-                              "no data": {
-                                "color": "#3d4048",
-                                "index": 6
-                              },
-                              "ok": {
-                                "color": "green",
-                                "index": 0
-                              },
-                              "unknown": {
-                                "color": "#808080",
-                                "index": 5
-                              },
-                              "warning": {
-                                "color": "orange",
-                                "index": 1
-                              }
-                            },
-                            "type": "value"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
                       "options": "Days left"
                     },
                     "properties": [
                       {
-                        "id": "custom.width",
-                        "value": 100
+                        "id": "unit",
+                        "value": "d"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
                       },
                       {
                         "id": "custom.cellOptions",
@@ -4639,32 +4562,131 @@
                           "mode": "absolute",
                           "steps": [
                             {
-                              "color": "red",
-                              "value": 0
+                              "value": null,
+                              "color": "red"
                             },
                             {
-                              "color": "orange",
-                              "value": 14
+                              "value": 14,
+                              "color": "orange"
                             },
                             {
-                              "color": "green",
-                              "value": 30
+                              "value": 30,
+                              "color": "green"
                             }
                           ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Updated (days ago)"
+                    },
+                    "properties": [
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "green"
+                            },
+                            {
+                              "value": 7,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 45,
+                              "color": "red"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Last check (days ago)"
+                    },
+                    "properties": [
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "green"
+                            },
+                            {
+                              "value": 3,
+                              "color": "orange"
+                            },
+                            {
+                              "value": 7,
+                              "color": "red"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "State"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
                         }
                       },
                       {
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
-                              "99999": {
-                                "color": "text",
-                                "index": 0,
-                                "text": "no expiry"
+                              "ok": {
+                                "color": "green",
+                                "index": 0
                               }
-                            },
-                            "type": "value"
+                            }
+                          },
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^(?!ok$).*",
+                              "result": {
+                                "color": "red",
+                                "index": 1
+                              }
+                            }
                           }
                         ]
                       }

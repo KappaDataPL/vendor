@@ -4676,177 +4676,6 @@
                         ]
                     },
                     {
-                        "uuid": "ad11b596bfad4c048eeda5755af753a3",
-                        "name": "License discovery",
-                        "type": "DEPENDENT",
-                        "key": "cgf_license.discovery",
-                        "item_prototypes": [
-                            {
-                                "uuid": "8f08e462e91c48d2a4e6a9bc8eabd7bd",
-                                "name": "License {#LICENSE} [{#MODULE}]: Days until expiry",
-                                "type": "DEPENDENT",
-                                "key": "cgf_license.expires_days[\"{#LICENSE}:{#MODULE}\"]",
-                                "value_type": "FLOAT",
-                                "units": "d",
-                                "description": "Days until the API-reported Unix expiry timestamp. A timestamp of zero is treated as no expiry.",
-                                "preprocessing": [
-                                    {
-                                        "type": "JSONPATH",
-                                        "parameters": [
-                                            "$.body.licenses[?(@.license == '{#LICENSE}' && @.module == '{#MODULE}')].expires.first()"
-                                        ]
-                                    },
-                                    {
-                                        "type": "JAVASCRIPT",
-                                        "parameters": [
-                                            "var expiry = Number(value); return expiry > 0 ? Math.floor((expiry - Date.now() / 1000) / 86400) : 99999;"
-                                        ]
-                                    }
-                                ],
-                                "master_item": {
-                                    "key": "raw_cgf_box_licenses"
-                                },
-                                "tags": [
-                                    {
-                                        "tag": "Application",
-                                        "value": "Barracuda CGF"
-                                    },
-                                    {
-                                        "tag": "component",
-                                        "value": "license"
-                                    },
-                                    {
-                                        "tag": "module",
-                                        "value": "{#MODULE}"
-                                    },
-                                    {
-                                        "tag": "type",
-                                        "value": "API"
-                                    }
-                                ],
-                                "trigger_prototypes": [
-                                    {
-                                        "uuid": "ef6e07e7e3af47848364bf85d304fe3b",
-                                        "expression": "last(/Template Barracuda NG Firewall API/cgf_license.expires_days[\"{#LICENSE}:{#MODULE}\"])<{$CGF.EXPIRY.WARN.DAYS}",
-                                        "name": "License {#LICENSE} [{#MODULE}]: Expiring or expired",
-                                        "priority": "WARNING",
-                                        "description": "Check Control > Licenses (and Security Subscriptions) in Firewall Admin or Barracuda Cloud Control. Renew via the Barracuda reseller/partner, then activate/refresh the licenses on the box (Control > Licenses > Download/Refresh). Note: in an HA pair each node has its own licenses (serial number) - renew and activate both. Expired Energize Updates / Malware Protection / ATP / Remote Access stop updates of signatures, IPS, URL filter, antivirus or VPN features.",
-                                        "dependencies": [
-                                            {
-                                                "name": "Licenses: {ITEM.LASTVALUE2} expires in {ITEM.LASTVALUE1} days",
-                                                "expression": "last(/Template Barracuda NG Firewall API/cgf_license.min_expires_days)<{$CGF.EXPIRY.HIGH.DAYS} and last(/Template Barracuda NG Firewall API/cgf_license.min_expires_name)<>\"\"",
-                                                "recovery_expression": "last(/Template Barracuda NG Firewall API/cgf_license.min_expires_days)>={$CGF.EXPIRY.HIGH.DAYS}+1"
-                                            }
-                                        ],
-                                        "tags": [
-                                            {
-                                                "tag": "component",
-                                                "value": "license"
-                                            },
-                                            {
-                                                "tag": "module",
-                                                "value": "{#MODULE}"
-                                            }
-                                        ]
-                                    }
-                                ]
-                            },
-                            {
-                                "uuid": "0bad83fd60ba4bb7a4054179ca2ea699",
-                                "name": "License {#LICENSE} [{#MODULE}]: State",
-                                "type": "DEPENDENT",
-                                "key": "cgf_license.state[\"{#LICENSE}:{#MODULE}\"]",
-                                "value_type": "TEXT",
-                                "preprocessing": [
-                                    {
-                                        "type": "JSONPATH",
-                                        "parameters": [
-                                            "$.body.licenses[?(@.license == '{#LICENSE}' && @.module == '{#MODULE}')].state.first()"
-                                        ]
-                                    }
-                                ],
-                                "master_item": {
-                                    "key": "raw_cgf_box_licenses"
-                                },
-                                "tags": [
-                                    {
-                                        "tag": "Application",
-                                        "value": "Barracuda CGF"
-                                    },
-                                    {
-                                        "tag": "component",
-                                        "value": "license"
-                                    },
-                                    {
-                                        "tag": "module",
-                                        "value": "{#MODULE}"
-                                    },
-                                    {
-                                        "tag": "type",
-                                        "value": "API"
-                                    }
-                                ]
-                            },
-                            {
-                                "uuid": "b96df3e8387e4d7e95ffa27877dbf042",
-                                "name": "License {#LICENSE} [{#MODULE}]: Status",
-                                "type": "DEPENDENT",
-                                "key": "cgf_license.status[\"{#LICENSE}:{#MODULE}\"]",
-                                "value_type": "TEXT",
-                                "preprocessing": [
-                                    {
-                                        "type": "JSONPATH",
-                                        "parameters": [
-                                            "$.body.licenses[?(@.license == '{#LICENSE}' && @.module == '{#MODULE}')].status.first()"
-                                        ]
-                                    }
-                                ],
-                                "master_item": {
-                                    "key": "raw_cgf_box_licenses"
-                                },
-                                "tags": [
-                                    {
-                                        "tag": "Application",
-                                        "value": "Barracuda CGF"
-                                    },
-                                    {
-                                        "tag": "component",
-                                        "value": "license"
-                                    },
-                                    {
-                                        "tag": "module",
-                                        "value": "{#MODULE}"
-                                    },
-                                    {
-                                        "tag": "type",
-                                        "value": "API"
-                                    }
-                                ]
-                            }
-                        ],
-                        "master_item": {
-                            "key": "raw_cgf_box_licenses"
-                        },
-                        "lld_macro_paths": [
-                            {
-                                "lld_macro": "{#LICENSE}",
-                                "path": "$.license"
-                            },
-                            {
-                                "lld_macro": "{#MODULE}",
-                                "path": "$.module"
-                            }
-                        ],
-                        "preprocessing": [
-                            {
-                                "type": "JSONPATH",
-                                "parameters": [
-                                    "$.body.licenses"
-                                ]
-                            }
-                        ]
-                    },
-                    {
                         "uuid": "a06c1724a53d45efa078a619854631a9",
                         "name": "Box service discovery",
                         "type": "DEPENDENT",
@@ -5010,10 +4839,74 @@
                         "name": "Security subscription discovery",
                         "type": "DEPENDENT",
                         "key": "cgf_subscription.discovery",
+                        "filter": {
+                            "conditions": [
+                                {
+                                    "macro": "{#STATUS}",
+                                    "value": "(?i)not purchased",
+                                    "operator": "NOT_MATCHES_REGEX"
+                                }
+                            ]
+                        },
+                        "description": "Security subscriptions of the box (entries with status 'Not Purchased' are skipped).",
                         "item_prototypes": [
                             {
+                                "uuid": "5c70ed5e85e44ef196a0a77dc84530eb",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): Days since last update check",
+                                "type": "DEPENDENT",
+                                "key": "cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"]",
+                                "history": "90d",
+                                "value_type": "FLOAT",
+                                "description": "Whole days since the box last checked for updates of this subscription (attribute 'Last Check for Updates', date only). Reported for IPS on CGF 10.5.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var b = JSON.parse(value); b = b.body || b; var s = (b.subscriptions || []).filter(function (x) { return x.name === '{#SUBSCRIPTION}'; })[0];\nvar a = s && (s.attributes || []).filter(function (x) { return /last check for updates/i.test(x.name); })[0];\nif (!a) { throw 'no update check attribute'; }\n// e.g. 'Monday, 30. November 2026'\nvar m = String(a.value).match(/(\\d{1,2})\\.\\s*([A-Za-z]+)\\s+(\\d{4})/); if (!m) { throw 'unknown date format: ' + a.value; }\nvar months = ['january','february','march','april','may','june','july','august','september','october','november','december'];\nvar mi = months.indexOf(m[2].toLowerCase()); if (mi < 0) { throw 'unknown month: ' + m[2]; }\nvar d = new Date(Number(m[3]), mi, Number(m[1]));\nreturn Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "raw_cgf_box_securitysubscriptions"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "Application",
+                                        "value": "Barracuda CGF"
+                                    },
+                                    {
+                                        "tag": "component",
+                                        "value": "license"
+                                    },
+                                    {
+                                        "tag": "subscription",
+                                        "value": "{#SUBSCRIPTION}"
+                                    },
+                                    {
+                                        "tag": "type",
+                                        "value": "API"
+                                    }
+                                ],
+                                "trigger_prototypes": [
+                                    {
+                                        "uuid": "7d6bcf7950764672af184fb6e265995c",
+                                        "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}",
+                                        "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days",
+                                        "priority": "WARNING",
+                                        "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
+                                        "manual_close": "YES",
+                                        "dependencies": [
+                                            {
+                                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days (active node)",
+                                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
                                 "uuid": "1defe1937c5749c490ef345d3f27099b",
-                                "name": "Subscription {#SUBSCRIPTION}: Days until expiry",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): Days until expiry",
                                 "type": "DEPENDENT",
                                 "key": "cgf_subscription.expires_days[\"{#SUBSCRIPTION}\"]",
                                 "value_type": "FLOAT",
@@ -5058,7 +4951,7 @@
                                     {
                                         "uuid": "ae1f8b556d7c4e82aa3165f00db56c39",
                                         "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.expires_days[\"{#SUBSCRIPTION}\"])<{$CGF.EXPIRY.WARN.DAYS}",
-                                        "name": "Subscription {#SUBSCRIPTION}: Expiring or expired",
+                                        "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): Expiring or expired",
                                         "priority": "WARNING",
                                         "description": "Check Control > Licenses (and Security Subscriptions) in Firewall Admin or Barracuda Cloud Control. Renew via the Barracuda reseller/partner, then activate/refresh the licenses on the box (Control > Licenses > Download/Refresh). Note: in an HA pair each node has its own licenses (serial number) - renew and activate both. Expired Energize Updates / Malware Protection / ATP / Remote Access stop updates of signatures, IPS, URL filter, antivirus or VPN features.",
                                         "dependencies": [
@@ -5082,8 +4975,52 @@
                                 ]
                             },
                             {
+                                "uuid": "0cf5bac616ec491e8328efae6eae4a9c",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): Signature version",
+                                "type": "DEPENDENT",
+                                "key": "cgf_subscription.signature_version[\"{#SUBSCRIPTION}\"]",
+                                "history": "90d",
+                                "value_type": "TEXT",
+                                "description": "Signature / database version reported by the subscription (e.g. IPS DB version, malware pattern version).",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var b = JSON.parse(value); b = b.body || b; var s = (b.subscriptions || []).filter(function (x) { return x.name === '{#SUBSCRIPTION}'; })[0];\nvar a = s && (s.attributes || []).filter(function (x) { return /(db|pattern|database) version|botnet/i.test(x.name) || /database version/i.test(x.value); })[0];\nif (!a) { throw 'no version attribute'; }\nreturn a.name + ': ' + a.value;"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "raw_cgf_box_securitysubscriptions"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "Application",
+                                        "value": "Barracuda CGF"
+                                    },
+                                    {
+                                        "tag": "component",
+                                        "value": "license"
+                                    },
+                                    {
+                                        "tag": "subscription",
+                                        "value": "{#SUBSCRIPTION}"
+                                    },
+                                    {
+                                        "tag": "type",
+                                        "value": "API"
+                                    }
+                                ]
+                            },
+                            {
                                 "uuid": "d6e88cb07d5440caa7c221e9aa568c82",
-                                "name": "Subscription {#SUBSCRIPTION}: State",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): State",
                                 "type": "DEPENDENT",
                                 "key": "cgf_subscription.state[\"{#SUBSCRIPTION}\"]",
                                 "value_type": "TEXT",
@@ -5119,7 +5056,7 @@
                             },
                             {
                                 "uuid": "21c911e313e8481996f71832944fe0fb",
-                                "name": "Subscription {#SUBSCRIPTION}: Status",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): Status",
                                 "type": "DEPENDENT",
                                 "key": "cgf_subscription.status[\"{#SUBSCRIPTION}\"]",
                                 "value_type": "TEXT",
@@ -5152,12 +5089,99 @@
                                         "value": "API"
                                     }
                                 ]
+                            },
+                            {
+                                "uuid": "17b9e0eb75fe4ed4a97fbe8f7257e596",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): Days since last signature update",
+                                "type": "DEPENDENT",
+                                "key": "cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"]",
+                                "history": "90d",
+                                "value_type": "FLOAT",
+                                "description": "Days since the signature/database of this subscription was last updated (API field lastUpdate). Only subscriptions with their own database (e.g. IPS, malware protection, ATP) report it.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JSONPATH",
+                                        "parameters": [
+                                            "$.body.subscriptions[?(@.name == '{#SUBSCRIPTION}')].lastUpdate.first()"
+                                        ],
+                                        "error_handler": "DISCARD_VALUE"
+                                    },
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var t = Number(value); if (!(t > 0)) { throw 'no lastUpdate'; }\nreturn Math.round((Date.now() / 1000 - t) / 864) / 100;"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "raw_cgf_box_securitysubscriptions"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "Application",
+                                        "value": "Barracuda CGF"
+                                    },
+                                    {
+                                        "tag": "component",
+                                        "value": "license"
+                                    },
+                                    {
+                                        "tag": "subscription",
+                                        "value": "{#SUBSCRIPTION}"
+                                    },
+                                    {
+                                        "tag": "type",
+                                        "value": "API"
+                                    }
+                                ],
+                                "trigger_prototypes": [
+                                    {
+                                        "uuid": "b06c5c8ac7d64fb1854a03d6c72cb4bb",
+                                        "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.DAYS:\"{#SUBSCRIPTION}\"}",
+                                        "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days",
+                                        "priority": "WARNING",
+                                        "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
+                                        "manual_close": "YES",
+                                        "dependencies": [
+                                            {
+                                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days (active node)",
+                                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.DAYS:\"{#SUBSCRIPTION}\"} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ],
+                        "trigger_prototypes": [
+                            {
+                                "uuid": "6367fe25d97442b6a5504acbb5f8d03e",
+                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.check_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): no update check for {ITEM.LASTVALUE1} days (active node)",
+                                "priority": "HIGH",
+                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
+                                "manual_close": "YES"
+                            },
+                            {
+                                "uuid": "544d8a2a2b3f4b62ab1b49ac06efb157",
+                                "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.update_age_days[\"{#SUBSCRIPTION}\"])>{$CGF.SIGNATURE.MAXAGE.DAYS:\"{#SUBSCRIPTION}\"} and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1",
+                                "name": "Subscription {#SUBSCRIPTION} ({#DESCRIPTION}): signatures not updated for {ITEM.LASTVALUE1} days (active node)",
+                                "priority": "HIGH",
+                                "description": "Check Firewall Admin > Control > Licenses / Security Subscriptions and the update logs (box > Energize Updates). Typical causes: no Internet access or DNS from the box, proxy settings, an expired Energize Updates subscription. In an HA pair the standby node downloads updates as well; an outdated standby means outdated signatures after a failover.",
+                                "manual_close": "YES"
                             }
                         ],
                         "master_item": {
                             "key": "raw_cgf_box_securitysubscriptions"
                         },
                         "lld_macro_paths": [
+                            {
+                                "lld_macro": "{#DESCRIPTION}",
+                                "path": "$.description"
+                            },
+                            {
+                                "lld_macro": "{#STATUS}",
+                                "path": "$.status"
+                            },
                             {
                                 "lld_macro": "{#SUBSCRIPTION}",
                                 "path": "$.name"
@@ -6691,6 +6715,26 @@
                         "macro": "{$CGF.MEMORY.USAGE.MAX}",
                         "value": "90",
                         "description": "Memory usage warning threshold in percent"
+                    },
+                    {
+                        "macro": "{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}",
+                        "value": "2",
+                        "description": "Warning when a subscription has not checked for updates for more than N days"
+                    },
+                    {
+                        "macro": "{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH}",
+                        "value": "7",
+                        "description": "High (active node only) when a subscription has not checked for updates for more than N days"
+                    },
+                    {
+                        "macro": "{$CGF.SIGNATURE.MAXAGE.DAYS}",
+                        "value": "7",
+                        "description": "Max age of a subscription signature database in days (use context per subscription name)"
+                    },
+                    {
+                        "macro": "{$CGF.SIGNATURE.MAXAGE.DAYS:\"ATD\"}",
+                        "value": "45",
+                        "description": "ATP botnet/spyware database is updated less often"
                     },
                     {
                         "macro": "{$CGF.TOKEN.EXPIRE.HIGH}",

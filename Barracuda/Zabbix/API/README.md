@@ -4,7 +4,7 @@
 
 ## Monitoring Scope
 
-The template includes 100 static items, nine discovery rules, and six graphs. It monitors:
+The template includes the static items listed below, eight discovery rules, and six graphs. It monitors:
 
 - **Availability and system state:** API response, server, process, disk, system, network, and license states; uptime, hostname, model, release, timezone, and user count.
 - **Resources:** CPU core count and load, memory usage and free memory, and root and discovered filesystem capacity and usage.
@@ -131,8 +131,12 @@ QoS bands have byte-rate and packet-rate items for each band from 0 through 7. T
 The template also creates discovery items for non-root filesystems, license objects, and security subscriptions:
 
 - **Non-root filesystem discovery** adds state, free-space, free-inode, and used-space percentage items. Usage is calculated as `(size - free) / size * 100`; warning and critical triggers use `{$CGF.DISK.USED.WARN}` and `{$CGF.DISK.USED.CRIT}` with hysteresis (recovery 5 and 3 points below the threshold). The warning depends on the critical trigger. A forecast trigger (High) fires when the filesystem would reach 100% within 4 hours at the growth rate of the last hour (usage above 60%). The non-OK state trigger fires only after 15 minutes without state `ok`.
-- **License discovery** adds state, status, and days-until-expiry items for each license/module pair, with an expiry trigger using `{$CGF.EXPIRY.WARN.DAYS}`.
-- **Security subscription discovery** adds per-subscription state, status, and days-until-expiry items with the same expiry warning threshold.
+- **Licenses** are not discovered per module (a box has about 30 license/module entries that duplicate the subscriptions). The aggregated items `cgf_license.min_expires_days`, `cgf_license.min_expires_name` and `cgf_license.not_ok_count` cover the base license, the Host-ID binding (`Valid-Host-ID`) and all modules with one High/Disaster problem per box.
+- **Security subscription discovery** (entries with status `Not Purchased` skipped; item names include the readable description, e.g. `IPS - Intrusion Prevention System`) adds state, status and days-until-expiry items with the expiry warning threshold, plus signature freshness:
+  - `cgf_subscription.update_age_days` - days since the signature database was updated (`lastUpdate`; IPS, malware protection, ATP),
+  - `cgf_subscription.check_age_days` - days since the last check for updates (attribute `Last Check for Updates`, reported for IPS),
+  - `cgf_subscription.signature_version` - database / pattern version.
+  Triggers: Warning when the database is older than `{$CGF.SIGNATURE.MAXAGE.DAYS}` (context per subscription, e.g. `{$CGF.SIGNATURE.MAXAGE.DAYS:"ATD"}`) or no update check for more than `{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}` days; High for the same conditions (check: `{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH}`) on the active HA node only. A standby node gets the Warning, because outdated signatures there matter after a failover.
 - **Box service discovery** adds a state item and a High trigger for every box service from `/rest/control/v1/box/services` (except `boxfw`, `control`, `restd` and `bsnmp`, which have dedicated items).
 - **Server service discovery** adds a state item for every server service from `/rest/control/v1/service-container` (for example NGFW, VPN, AV, URL). Its High trigger fires only when `HA: this node is active` is `1`, because on a standby node these services are normally in state `block`.
 - **REST API token discovery** adds days-until-expiry, validity and expiry-timestamp items for every token returned by `REST API tokens: validity`, with Warning (`{$CGF.TOKEN.EXPIRE.WARN}`), High (`{$CGF.TOKEN.EXPIRE.HIGH}`) and Disaster (expired or invalid) triggers.
@@ -219,6 +223,8 @@ Aggregate state is `UP` when all non-passive threads are up, `DEGRADED` when onl
 | `{$CGF.DISK.USED.CRIT}` | Filesystem usage critical threshold; default `90%`. |
 | `{$CGF.VPN.S2S.TYPE.MATCHES}` | Regular expression for site-to-site tunnel types; default `(?i).*(site.*site\|s2s).*`. Adapt it to values returned by your API. |
 | `{$CGF.FW.SESSIONS.MAXCOUNT}` | Maximum number of connections requested to count sessions; must be higher than the real session count; default `100000`. |
+| `{$CGF.SIGNATURE.MAXAGE.DAYS}` | Maximum age of a subscription signature database in days; default `7`, `{$CGF.SIGNATURE.MAXAGE.DAYS:"ATD"}` = `45` (the ATP botnet/spyware database changes less often). |
+| `{$CGF.SIGNATURE.CHECK.MAXAGE.DAYS}` / `{$CGF.SIGNATURE.CHECK.MAXAGE.HIGH}` | Days without an update check for Warning / High; defaults `2` / `7`. |
 | `{$CGF.EXPIRY.WARN.DAYS}` | Warning threshold for license and subscription expiry in days (per entry); default `30`. |
 | `{$CGF.EXPIRY.HIGH.DAYS}` | High threshold for the earliest license / subscription expiry on the box; default `14`. |
 | `{$CGF.TOKEN.EXPIRE.WARN}` | Warning threshold for REST API token expiry in days; default `30`. |
@@ -251,7 +257,7 @@ License and subscription alerting is tiered so that notifications stay meaningfu
 
 | Severity | Scope | Condition |
 | --- | --- | --- |
-| Warning | each license module / subscription | expires in less than `{$CGF.EXPIRY.WARN.DAYS}` days |
+| Warning | each subscription | expires in less than `{$CGF.EXPIRY.WARN.DAYS}` days |
 | High | earliest expiry on the box (one problem per box and category) | less than `{$CGF.EXPIRY.HIGH.DAYS}` days |
 | Disaster | box | earliest entry expired, or an entry (other than `Not Purchased`) is not in state `ok` |
 
