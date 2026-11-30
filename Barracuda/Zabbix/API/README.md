@@ -151,6 +151,7 @@ The template also creates discovery items for non-root filesystems, license obje
 | Site-to-site VPN bytes out (24h) | `cgf_vpn.s2s.accounting.bytes_out_24h` |
 | Site-to-site VPN sessions (24h) | `cgf_vpn.s2s.accounting.sessions_24h` |
 | Raw VPN tunnel inventory | `raw_cgf_vpn_tunnels` |
+| VPN: REST API can reach the VPN server | `cgf_vpn.api.reachable` |
 
 ### Items Created by Discovery
 
@@ -168,6 +169,8 @@ The **Network interface discovery** rule creates the following 10 items for each
 | Duplex mode | `cgf_if.duplex["{#IFNAME}"]` |
 | Link negotiation | `cgf_if.negotiation["{#IFNAME}"]` |
 | Interface type | `cgf_if.medium["{#IFNAME}"]` |
+
+The VPN service runs only on the node that holds the services. On a standby HA node the VPN endpoints return HTTP 500 `Not able to connect to VPN Server`; the raw VPN items accept this response and turn it into empty lists, so tunnel discovery removes the tunnels on that node instead of leaving hundreds of unsupported items, and `cgf_vpn.api.reachable` becomes `0`. The High trigger `VPN: REST API cannot reach the VPN server on the active node` fires when it stays `0` for 10 minutes while `HA: this node is active` is `1` (in that state no per-tunnel alarms exist). Any other HTTP 500 still makes the items unsupported.
 
 The **Site-to-site VPN tunnel discovery** rule filters tunnels using `{$CGF.VPN.S2S.TYPE.MATCHES}` and creates the following items for each matching tunnel. `{#TUNNEL}` and `{#TUNNEL_NAME}` are replaced with tunnel values:
 

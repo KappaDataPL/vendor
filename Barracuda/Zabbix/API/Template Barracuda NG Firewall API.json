@@ -2801,6 +2801,36 @@
                         ]
                     },
                     {
+                        "uuid": "06e8ea0fe5874c1e990b930e107d1466",
+                        "name": "VPN: REST API can reach the VPN server",
+                        "type": "DEPENDENT",
+                        "key": "cgf_vpn.api.reachable",
+                        "description": "1 = VPN service answers through the REST API, 0 = HTTP 500 'Not able to connect to VPN Server' (VPN service not running on this node; normal on a standby HA node).",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "return JSON.parse(value).vpn_server === 0 ? 0 : 1;"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "raw_cgf_vpn_tunnels"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "vpn"
+                            }
+                        ]
+                    },
+                    {
                         "uuid": "32f448a44fde417ebb708ad276e733cc",
                         "name": "Site-to-site VPN bytes in (24h)",
                         "type": "DEPENDENT",
@@ -3677,6 +3707,14 @@
                         "delay": "15m",
                         "history": "0",
                         "value_type": "LOG",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "// The VPN service runs only on the node that holds the services (active HA node or standalone box).\n// HTTP 500 \"Not able to connect to VPN Server\" = VPN service not running on this node -> empty lists\n// (tunnel discovery removes the tunnels; item cgf_vpn.api.reachable reports 0 for the alarm on the active node).\nvar r = JSON.parse(value), b = r.body || {};\nif (b && Number(b.code) === 500) {\n    if (/not able to connect to vpn server/i.test(String(b.message || ''))) {\n        return JSON.stringify({ body: { VPNTunnels: [], Accounting: [], Users: [] }, vpn_server: 0 });\n    }\n    throw 'VPN API: HTTP 500 ' + (b.message || '');\n}\nreturn value;"
+                                ]
+                            }
+                        ],
                         "url": "{$API_URL}/rest/vpn/v1/tunnels/accounting/stats",
                         "query_fields": [
                             {
@@ -3704,6 +3742,7 @@
                                 "value": "data"
                             }
                         ],
+                        "status_codes": "200,500",
                         "headers": [
                             {
                                 "name": "accept",
@@ -3742,6 +3781,14 @@
                         "delay": "3m",
                         "history": "0",
                         "value_type": "LOG",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "// The VPN service runs only on the node that holds the services (active HA node or standalone box).\n// HTTP 500 \"Not able to connect to VPN Server\" = VPN service not running on this node -> empty lists\n// (tunnel discovery removes the tunnels; item cgf_vpn.api.reachable reports 0 for the alarm on the active node).\nvar r = JSON.parse(value), b = r.body || {};\nif (b && Number(b.code) === 500) {\n    if (/not able to connect to vpn server/i.test(String(b.message || ''))) {\n        return JSON.stringify({ body: { VPNTunnels: [], Accounting: [], Users: [] }, vpn_server: 0 });\n    }\n    throw 'VPN API: HTTP 500 ' + (b.message || '');\n}\nreturn value;"
+                                ]
+                            }
+                        ],
                         "url": "{$API_URL}/rest/vpn/v1/tunnels",
                         "query_fields": [
                             {
@@ -3749,6 +3796,7 @@
                                 "value": "false"
                             }
                         ],
+                        "status_codes": "200,500",
                         "headers": [
                             {
                                 "name": "accept",
@@ -3788,6 +3836,14 @@
                         "history": "0",
                         "value_type": "LOG",
                         "description": "Returns user connection records seen during the preceding 300 seconds. This is a time-window count, not a guaranteed instantaneous active-user count.",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "// The VPN service runs only on the node that holds the services (active HA node or standalone box).\n// HTTP 500 \"Not able to connect to VPN Server\" = VPN service not running on this node -> empty lists\n// (tunnel discovery removes the tunnels; item cgf_vpn.api.reachable reports 0 for the alarm on the active node).\nvar r = JSON.parse(value), b = r.body || {};\nif (b && Number(b.code) === 500) {\n    if (/not able to connect to vpn server/i.test(String(b.message || ''))) {\n        return JSON.stringify({ body: { VPNTunnels: [], Accounting: [], Users: [] }, vpn_server: 0 });\n    }\n    throw 'VPN API: HTTP 500 ' + (b.message || '');\n}\nreturn value;"
+                                ]
+                            }
+                        ],
                         "url": "{$API_URL}/rest/vpn/v1/tunnels/users/connections",
                         "query_fields": [
                             {
@@ -3799,6 +3855,7 @@
                                 "value": "300"
                             }
                         ],
+                        "status_codes": "200,500",
                         "headers": [
                             {
                                 "name": "accept",
@@ -6948,6 +7005,19 @@
                     {
                         "name": "Security subscriptions: expired or not OK on the box (earliest: {ITEM.LASTVALUE2}, {ITEM.LASTVALUE1} days; not OK: {ITEM.LASTVALUE3})",
                         "expression": "last(/Template Barracuda NG Firewall API/cgf_subscription.min_expires_days)<=0 and last(/Template Barracuda NG Firewall API/cgf_subscription.min_expires_name)<>\"\" or last(/Template Barracuda NG Firewall API/cgf_subscription.not_ok_count)>0"
+                    }
+                ]
+            },
+            {
+                "uuid": "aa44c5ecafcf4281b552897353aac39c",
+                "expression": "max(/Template Barracuda NG Firewall API/cgf_vpn.api.reachable,10m)=0 and last(/Template Barracuda NG Firewall API/cgf_ha.local_active)=1",
+                "name": "VPN: REST API cannot reach the VPN server on the active node",
+                "priority": "HIGH",
+                "description": "The node runs the services (active HA node or standalone box) but the VPN service does not answer. S2S tunnel discovery returns no tunnels in this state, so per-tunnel alarms are not raised - check the VPN service on the box.",
+                "tags": [
+                    {
+                        "tag": "component",
+                        "value": "vpn"
                     }
                 ]
             }
