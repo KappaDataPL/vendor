@@ -87,6 +87,8 @@ The following is the full list of items defined directly in the template. Items 
 | HA secondary active | `cgf_ha_secondary_active` |
 | HA status | `cgf_ha_status` |
 | HA: this node is active | `cgf_ha.local_active` |
+
+On a box without HA, the HA endpoint `/rest/control/v1/service-container-control/ha` returns HTTP 503 with the message `Box is not part of an HA setup`. The template accepts this response and treats the box as standalone: `HA box state` and `HA status` become `standalone`, `HA primary active` is `1`, `HA secondary active` is `0`, and `HA: this node is active` is `1`, so the HA items stay supported and the service and VPN triggers evaluate the box as the active node. Any other 503 response still makes the items unsupported.
 | Raw server services | `raw_cgf_server_services` |
 
 ### Licenses, Subscriptions, and REST API Tokens

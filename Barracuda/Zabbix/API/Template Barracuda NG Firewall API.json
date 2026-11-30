@@ -2304,7 +2304,7 @@
                             {
                                 "type": "JAVASCRIPT",
                                 "parameters": [
-                                    "var r = JSON.parse(value); var b = r.body || r;\nif (b.code == 503) { return 1; } // box bez HA (Box is not HA) = zawsze aktywny\nvar role = String(b.boxState || '').toLowerCase();\nif (role !== 'primary' && role !== 'secondary') { throw 'Nieznana rola HA: ' + role; }\nreturn (b[role] && String(b[role].active).toLowerCase() === 'true') ? 1 : 0;"
+                                    "var r = JSON.parse(value); var b = r.body || r;\nif (b.code == 503) {\n    // Standalone box (\"Box is not part of an HA setup\") is always the active node.\n    if (/not part of an HA setup/i.test(String(b.message || ''))) { return 1; }\n    throw 'HA API: HTTP 503 ' + (b.message || '');\n}\nvar role = String(b.boxState || '').toLowerCase();\nif (role !== 'primary' && role !== 'secondary') { throw 'Unknown HA role: ' + role; }\nreturn (b[role] && String(b[role].active).toLowerCase() === 'true') ? 1 : 0;"
                                 ]
                             }
                         ],
@@ -3483,6 +3483,14 @@
                         "type": "HTTP_AGENT",
                         "key": "raw_cgf_ha_info",
                         "value_type": "LOG",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var r = JSON.parse(value); var b = r.body || r;\nif (b.code == 503) {\n    // Standalone box: the HA endpoint answers 503 \"Box is not part of an HA setup\".\n    if (/not part of an HA setup/i.test(String(b.message || ''))) {\n        return JSON.stringify({ body: { boxState: 'standalone', status: 'standalone', primary: { active: 'true' }, secondary: { active: 'false' } } });\n    }\n    throw 'HA API: HTTP 503 ' + (b.message || '');\n}\nreturn value;"
+                                ]
+                            }
+                        ],
                         "url": "{$API_URL}/rest/control/v1/service-container-control/ha",
                         "query_fields": [
                             {
@@ -3490,6 +3498,7 @@
                                 "value": "false"
                             }
                         ],
+                        "status_codes": "200,503",
                         "headers": [
                             {
                                 "name": "accept",
@@ -6044,7 +6053,7 @@
                         "trigger_prototypes": [
                             {
                                 "uuid": "d2300305f7bd412c9fcfadcf83f51d46",
-                                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.status[\"{#TUNNEL}\"])<>\"UP\" and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.status[\"{#TUNNEL}\"])<>\"DOWN (PASSIVE)\"",
+                                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"standalone\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.status[\"{#TUNNEL}\"])<>\"UP\" and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.status[\"{#TUNNEL}\"])<>\"DOWN (PASSIVE)\"",
                                 "name": "S2S tunnel {#TUNNEL_NAME}: Tunnel is not UP",
                                 "priority": "WARNING",
                                 "tags": [
@@ -6288,7 +6297,7 @@
                         "trigger_prototypes": [
                             {
                                 "uuid": "6724f03f737a4e5b93b8e007c4a7f803",
-                                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_active[\"{#TUNNEL}\"])<last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_total[\"{#TUNNEL}\"]) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_active[\"{#TUNNEL}\"])>0",
+                                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"standalone\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_active[\"{#TUNNEL}\"])<last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_total[\"{#TUNNEL}\"]) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_active[\"{#TUNNEL}\"])>0",
                                 "name": "S2S tunnel family {#TUNNEL_NAME}: One or more threads are down",
                                 "priority": "AVERAGE",
                                 "tags": [
@@ -6304,7 +6313,7 @@
                             },
                             {
                                 "uuid": "3d82f90fc14248c2b4edfe55100621e1",
-                                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_active[\"{#TUNNEL}\"])=0 and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_total[\"{#TUNNEL}\"])>0",
+                                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"standalone\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_active[\"{#TUNNEL}\"])=0 and last(/Template Barracuda NG Firewall API/cgf_vpn.s2s.threads_total[\"{#TUNNEL}\"])>0",
                                 "name": "S2S tunnel family {#TUNNEL_NAME}: Tunnel family is completely down",
                                 "priority": "HIGH",
                                 "tags": [
@@ -6418,7 +6427,7 @@
         "triggers": [
             {
                 "uuid": "d029c1f98282400c8f8e1f9f85e0a102",
-                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_control_state)<>\"up\"",
+                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"standalone\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_control_state)<>\"up\"",
                 "name": "Barracuda control service is not up",
                 "priority": "DISASTER",
                 "tags": [
@@ -6430,7 +6439,7 @@
             },
             {
                 "uuid": "d029c1f98282400c8f8e1f9f85e0a103",
-                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_boxfw_state)<>\"up\"",
+                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"standalone\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_boxfw_state)<>\"up\"",
                 "name": "Barracuda firewall service is not up",
                 "priority": "DISASTER",
                 "tags": [
@@ -6442,7 +6451,7 @@
             },
             {
                 "uuid": "d029c1f98282400c8f8e1f9f85e0a101",
-                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_restd_state)<>\"up\"",
+                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"standalone\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_restd_state)<>\"up\"",
                 "name": "Barracuda REST API service is not up",
                 "priority": "HIGH",
                 "tags": [
@@ -6454,7 +6463,7 @@
             },
             {
                 "uuid": "d029c1f98282400c8f8e1f9f85e0a104",
-                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_bsnmp_state)<>\"up\"",
+                "expression": "(nodata(/Template Barracuda NG Firewall API/cgf_ha_box_state,15m)=1 or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"\" or last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"standalone\" or ((last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"primary\" and last(/Template Barracuda NG Firewall API/cgf_ha_primary_active)=1) or (last(/Template Barracuda NG Firewall API/cgf_ha_box_state)=\"secondary\" and last(/Template Barracuda NG Firewall API/cgf_ha_secondary_active)=1))) and last(/Template Barracuda NG Firewall API/cgf_service_bsnmp_state)<>\"up\"",
                 "name": "Barracuda SNMP service is not up",
                 "priority": "WARNING",
                 "tags": [
