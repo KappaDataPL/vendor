@@ -4,20 +4,21 @@
 
 ## Monitoring Scope
 
-The template includes 91 static items, six discovery rules, and six graphs. It monitors:
+The template includes 100 static items, nine discovery rules, and six graphs. It monitors:
 
 - **Availability and system state:** API response, server, process, disk, system, network, and license states; uptime, hostname, model, release, timezone, and user count.
 - **Resources:** CPU core count and load, memory usage and free memory, and root and discovered filesystem capacity and usage.
-- **CGF services and HA:** selected service states, RESTD memory, and HA state, role, and node activity.
+- **CGF services and HA:** state of every box service (discovered), server services such as NGFW, VPN, AV and URL on the active node, RESTD memory, HA state, role, node activity and whether this node is the active one.
 - **Networking:** interface traffic, packets, errors, link state, speed, duplex, and negotiation. Interfaces are discovered dynamically.
 - **Firewall:** traffic and packet rates for forward, local, loopback, and QoS bands 0-7.
 - **VPN:** site-to-site tunnel inventory, state and properties, tunnel health samples, logical tunnel-family thread counts and aggregate state, and 24-hour accounting statistics.
 - **Management sessions:** active management session count.
-- **Licensing and subscriptions:** discovered license and security subscription state, status, and expiry warnings.
+- **Licensing and subscriptions:** discovered license and security subscription state, status, and expiry warnings, plus per-box aggregates (earliest expiry, entries not OK) with tiered severities.
+- **REST API tokens:** creation date, TTL, validity and days until expiry of the box's REST API tokens.
 
 ## Supported Items
 
-The following is the full list of 91 items defined directly in the template. Items named `Raw` fetch API responses; the others process those responses or calculate derived values.
+The following is the full list of items defined directly in the template. Items named `Raw` fetch API responses; the others process those responses or calculate derived values.
 
 ### Device State and Information
 
@@ -85,6 +86,22 @@ The following is the full list of 91 items defined directly in the template. Ite
 | HA primary active | `cgf_ha_primary_active` |
 | HA secondary active | `cgf_ha_secondary_active` |
 | HA status | `cgf_ha_status` |
+| HA: this node is active | `cgf_ha.local_active` |
+| Raw server services | `raw_cgf_server_services` |
+
+### Licenses, Subscriptions, and REST API Tokens
+
+| Item | Klucz |
+| --- | --- |
+| Licenses: days until the earliest expiry | `cgf_license.min_expires_days` |
+| Licenses: entry that expires first | `cgf_license.min_expires_name` |
+| Licenses: entries with state other than ok | `cgf_license.not_ok_count` |
+| Security subscriptions: days until the earliest expiry | `cgf_subscription.min_expires_days` |
+| Security subscriptions: entry that expires first | `cgf_subscription.min_expires_name` |
+| Security subscriptions: entries with state other than ok | `cgf_subscription.not_ok_count` |
+| REST API tokens: validity | `cgf_api_tokens` |
+
+Entries without an expiry date are ignored in the expiry calculation, and entries with status `Not Purchased` are ignored by the "not OK" counters. `REST API tokens: validity` is a script item: it lists the REST API service tokens, resolves their administrators and reads `/rest/config/v1/box/admins/{admin}/tokens?expand=true`. Token values are removed before the result is stored. A token can only read tokens of its own administrator account.
 
 ### Firewall and sessions
 
@@ -106,9 +123,12 @@ QoS bands have byte-rate and packet-rate items for each band from 0 through 7. T
 
 The template also creates discovery items for non-root filesystems, license objects, and security subscriptions:
 
-- **Non-root filesystem discovery** adds state, free-space, free-inode, and used-space percentage items. Usage is calculated as `(size - free) / size * 100`; warning and critical triggers use `{$CGF.DISK.USED.WARN}` and `{$CGF.DISK.USED.CRIT}`.
+- **Non-root filesystem discovery** adds state, free-space, free-inode, and used-space percentage items. Usage is calculated as `(size - free) / size * 100`; warning and critical triggers use `{$CGF.DISK.USED.WARN}` and `{$CGF.DISK.USED.CRIT}` with hysteresis (recovery 5 and 3 points below the threshold). The warning depends on the critical trigger. A forecast trigger (High) fires when the filesystem would reach 100% within 4 hours at the growth rate of the last hour (usage above 60%). The non-OK state trigger fires only after 15 minutes without state `ok`.
 - **License discovery** adds state, status, and days-until-expiry items for each license/module pair, with an expiry trigger using `{$CGF.EXPIRY.WARN.DAYS}`.
 - **Security subscription discovery** adds per-subscription state, status, and days-until-expiry items with the same expiry warning threshold.
+- **Box service discovery** adds a state item and a High trigger for every box service from `/rest/control/v1/box/services` (except `boxfw`, `control`, `restd` and `bsnmp`, which have dedicated items).
+- **Server service discovery** adds a state item for every server service from `/rest/control/v1/service-container` (for example NGFW, VPN, AV, URL). Its High trigger fires only when `HA: this node is active` is `1`, because on a standby node these services are normally in state `block`.
+- **REST API token discovery** adds days-until-expiry, validity and expiry-timestamp items for every token returned by `REST API tokens: validity`, with Warning (`{$CGF.TOKEN.EXPIRE.WARN}`), High (`{$CGF.TOKEN.EXPIRE.HIGH}`) and Disaster (expired or invalid) triggers.
 
 ### VPN
 
@@ -190,16 +210,29 @@ Aggregate state is `UP` when all non-passive threads are up, `DEGRADED` when onl
 | `{$API_AUTH}` | API token sent in the `X-API-Token` header. Treat it as a secret and restrict its visibility in Zabbix. |
 | `{$CGF.MEMORY.USAGE.MAX}` | Memory warning threshold in percent; default `90`. |
 | `{$CGF.CPU.LOAD.PERCORE.MAX}` | Five-minute load-average threshold per CPU core; default `1.5`. |
-| `{$CGF.DISK.USED.WARN}` | Filesystem usage warning threshold; default `80%`. |
+| `{$CGF.DISK.USED.WARN}` | Filesystem usage warning threshold; default `70%`. Override per host if a filesystem regularly fills with logs during the day (for example `/phion0`). |
 | `{$CGF.DISK.USED.CRIT}` | Filesystem usage critical threshold; default `90%`. |
 | `{$CGF.VPN.S2S.TYPE.MATCHES}` | Regular expression for site-to-site tunnel types; default `(?i).*(site.*site\|s2s).*`. Adapt it to values returned by your API. |
-| `{$CGF.EXPIRY.WARN.DAYS}` | Warning threshold for license and subscription expiry in days; default `30`. |
+| `{$CGF.EXPIRY.WARN.DAYS}` | Warning threshold for license and subscription expiry in days (per entry); default `30`. |
+| `{$CGF.EXPIRY.HIGH.DAYS}` | High threshold for the earliest license / subscription expiry on the box; default `14`. |
+| `{$CGF.TOKEN.EXPIRE.WARN}` | Warning threshold for REST API token expiry in days; default `30`. |
+| `{$CGF.TOKEN.EXPIRE.HIGH}` | High threshold for REST API token expiry in days; default `7`. |
 
 HTTP items are polled directly by the Zabbix server or proxy responsible for the host. The API must be reachable from that system, and the firewall's TLS certificate must be trusted by the Zabbix environment. Verify token permissions and required endpoints for the CGF version in use.
 
 ## Triggers and Graphs
 
-The template has triggers for a missing API response, unhealthy firewall or license states, high memory or CPU usage, filesystem usage above warning or critical percentage thresholds, expiring or expired licenses and subscriptions, unavailable selected services, an interface link state other than `up`, and an S2S tunnel state other than `UP`. RESTD, control, boxfw, and bsnmp service triggers account for HA state when evaluating the active node.
+The template has triggers for a missing API response, unhealthy firewall or license states, high memory or CPU usage, filesystem usage above warning or critical percentage thresholds (with hysteresis and a fill-up forecast), expiring or expired licenses and subscriptions, box and server services that are not up, an interface link state other than `up`, an S2S tunnel state other than `UP`, expiring REST API tokens, and an HA pair with no active node. RESTD, control, boxfw, and bsnmp service triggers account for HA state when evaluating the active node.
+
+License and subscription alerting is tiered so that notifications stay meaningful:
+
+| Severity | Scope | Condition |
+| --- | --- | --- |
+| Warning | each license module / subscription | expires in less than `{$CGF.EXPIRY.WARN.DAYS}` days |
+| High | earliest expiry on the box (one problem per box and category) | less than `{$CGF.EXPIRY.HIGH.DAYS}` days |
+| Disaster | box | earliest entry expired, or an entry (other than `Not Purchased`) is not in state `ok` |
+
+Lower severities depend on higher ones. In an HA pair each node has its own licenses, so both nodes raise their own problems.
 
 Available graphs cover CPU load, memory usage, free space on `/`, firewall traffic and packet rate by class, and QoS-band throughput. Discovery creates interface items and traffic graphs, plus non-root filesystem warnings, S2S tunnel items, an availability trigger, and an effective-bandwidth graph.
 
@@ -217,5 +250,6 @@ Available graphs cover CPU load, memory usage, free space on `/`, firewall traff
 - Store the token as a secret macro or in an appropriate Zabbix vault, restrict access to host/template configuration, and do not commit real tokens.
 - Prefer HTTPS with a properly verified certificate. Do not disable TLS verification to work around certificate problems.
 - Restrict the token to required read permissions and expose the API only to trusted monitoring systems.
+- REST API tokens have a limited lifetime (`daysToLive`). When a token expires the API answers `403 Authorization failed`; the token discovery warns before that happens. Tokens used by other tools (automation, scripts) on the same administrator account are monitored as well.
 - Raw API responses are stored as LOG items; some have `history: 0`, while others do not. Review retention, history access, and whether responses may contain sensitive data before deployment.
 - Test import, preprocessing, discovery, and triggers on a non-production appliance before linking the template to production hosts.
